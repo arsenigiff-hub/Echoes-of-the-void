@@ -35,6 +35,22 @@ func _run() -> void:
 		var hand = intro._right
 		var error: float = hand.fingertip().distance_to(intro._switch_contact(i))
 		check(error < 0.008, "finger misses control %d by %.4f m" % [i, error])
+		check(hand.reach_error < 0.003, "control %d is beyond the anatomical arm reach" % i)
+	# Sample the whole reach, including transitions, to detect stretching and detached sleeves.
+	for step in 65:
+		intro.seek_for_preview(intro.departure_time + float(step) * 0.2)
+		for hand in [intro._left, intro._right]:
+			hand.skeleton.force_update_all_bone_transforms()
+			var poses: Array[Vector3] = []
+			for bone in hand.limb_bones:
+				poses.append(hand.skeleton.get_bone_global_pose(bone).origin)
+				check(hand.skeleton.get_bone_pose_scale(bone).is_equal_approx(Vector3.ONE), "arm bone was stretched")
+			check(absf(poses[0].distance_to(poses[1]) - hand.limb_lengths.x) < 0.001, "upper arm length changed")
+			check(absf(poses[1].distance_to(poses[2]) - hand.limb_lengths.y) < 0.001, "forearm length changed")
+			check(hand.find_child("UpperSleeve*", true, false) == null, "separate floating sleeve remains")
+	for station in 2:
+		var mesh: MeshInstance3D = intro._cockpit.get_node("TripoConsole%d" % station).find_children("*", "MeshInstance3D", true, false)[0]
+		check(mesh.material_override is ShaderMaterial, "CRT must use its original glass surface")
 	intro.seek_for_preview(intro.departure_time + 37.0)
 	check(intro._world.altitude > 1000, "shuttle did not ascend")
 	check(intro._camera.position.length() < 5, "cockpit camera must stay near the floating origin")

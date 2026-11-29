@@ -9,10 +9,6 @@ for side in ('Right','Left'):
     scene.render.engine='CYCLES';scene.cycles.samples=1;scene.cycles.device='CPU'
     skin=next(o for o in scene.objects if o.name.startswith(side+'PilotHandSkin'))
     rig=skin.parent
-    upper=next(o for o in scene.objects if o.name.startswith('UpperSleeve'))
-    upper.hide_render=False
-    upper.hide_viewport=False
-    upper.hide_set(False)
     # Keep the anatomical skin's source UVs while baking the hand-only atlas.
     h['select'](skin)
     original_uv=skin.data.uv_layers[0];original_uv.name='SourceSkinUV'
@@ -36,7 +32,7 @@ for side in ('Right','Left'):
         tree=material.node_tree;shader=tree.nodes.get('Principled BSDF')
         tree.links.new(node.outputs['Color'],shader.inputs['Base Color']);node.interpolation='Closest'
         shader.inputs['Subsurface Weight'].default_value=0
-    h['select'](skin,rig,upper)
+    h['select'](skin,rig)
     bpy.ops.export_scene.gltf(filepath=str(out/('flight_arm_'+side.lower()+'.glb')),use_selection=True,use_active_scene=True,
         export_yup=True,export_animations=False,export_cameras=False,export_lights=False)
     print('INTRO_HAND_EXPORTED',side)

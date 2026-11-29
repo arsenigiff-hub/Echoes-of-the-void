@@ -4,9 +4,8 @@ Source geometry, joint positions, skin and deformation weights are retained unde
 blender/reference/intro_hands. No generated finger primitives or glove pads.
 """
 from pathlib import Path
-import json,math,bpy,runpy
+import json,math,bpy,bmesh
 from zipfile import ZipFile
-import numpy as np
 from mathutils import Vector,Matrix
 ROOT=Path(__file__).resolve().parents[2]
 REF=ROOT/'blender/reference/intro_hands'
@@ -43,6 +42,17 @@ def make_material(name,color):
     bsdf.inputs['Specular IOR Level'].default_value=.22
     return material
 
+def assign_weights(obj, original_ids, bone_map):
+    groups={n:obj.vertex_groups.new(name=n) for n in set(bone_map.values())}
+    combined={i:{} for i in original_ids}
+    for source,target in bone_map.items():
+        for vertex,weight in WEIGHTS.get(source,[]):
+            if vertex in combined:combined[vertex][target]=combined[vertex].get(target,0)+weight
+    for index,old in enumerate(original_ids):
+        weights=combined[old];total=sum(weights.values())
+        if total<.001:weights={'Forearm':1};total=1
+        for name,weight in weights.items():groups[name].add([index],weight/total,'REPLACE')
+
 def build(side):
     suffix='R' if side=='Right' else 'L'
     scene=bpy.data.scenes.new('ARIADNA | '+side+' bare pilot hand');bpy.context.window.scene=scene
@@ -54,14 +64,17 @@ def build(side):
     frame=Matrix((across,forward,dorsal))
     def convert(point):return frame@(point-origin)*.108
     converted=[convert(v) for v in VERTICES]
-    source_names=[n for n in WEIGHTS if n.endswith('.'+suffix) and (n.startswith(('finger','metacarpal','lowerarm')) or n.startswith('wrist'))]
+    source_names=[n for n in WEIGHTS if n.endswith('.'+suffix) and (n.startswith(('finger','metacarpal','lowerarm','upperarm')) or n.startswith('wrist'))]
     influenced=set(i for n in source_names for i,weight in WEIGHTS[n] if weight>.01)
+    arm_weight={}
+    for n in source_names:
+        for i,w in WEIGHTS[n]:arm_weight[i]=arm_weight.get(i,0)+w
     keep=[]
     for face in FACES:
         ids=[v for v,_ in face]
         if not all(i in influenced for i in ids):continue
         center=sum((converted[i] for i in ids),Vector())/len(ids)
-        if center.y>-.075:keep.append(face)
+        if center.y>-.065:keep.append(face)
     used=sorted({i for f in keep for i,_ in f});mapping={old:i for i,old in enumerate(used)}
     mesh=bpy.data.meshes.new(side+' anatomical hand topology')
     mesh.from_pydata([tuple(converted[i]) for i in used],[],[[mapping[i] for i,_ in f] for f in keep]);mesh.update()
@@ -80,14 +93,16 @@ def build(side):
     rig=bpy.data.objects.new(side+'ArmRig',rig_data);scene.collection.objects.link(rig)
     bpy.context.view_layer.objects.active=rig;rig.select_set(True)
     bpy.ops.object.mode_set(mode='EDIT')
-    lower=convert(source_joint('lowerarm01.'+suffix,'head'))
-    arm_axis=Vector((0,-1,0))
-    bone=rig_data.edit_bones.new('Forearm');bone.head=arm_axis*.31;bone.tail=(0,0,0);bone.align_roll(Vector((0,0,1)))
+    shoulder=convert(source_joint('upperarm01.'+suffix,'head'))
+    elbow=convert(source_joint('lowerarm01.'+suffix,'head'))
+    bone=rig_data.edit_bones.new('UpperArm');bone.head=shoulder;bone.tail=elbow;bone.align_roll(Vector((0,0,1)))
+    bone=rig_data.edit_bones.new('Forearm');bone.head=elbow;bone.tail=(0,0,0);bone.parent=rig_data.edit_bones['UpperArm'];bone.align_roll(Vector((0,0,1)))
     bone=rig_data.edit_bones.new('Hand');bone.head=(0,0,0);bone.tail=convert(source_joint('finger3-1.'+suffix,'head'));bone.parent=rig_data.edit_bones['Forearm'];bone.align_roll(Vector((0,0,1)))
     bone_map={}
     for name in source_names:
-        if name.startswith(('lowerarm','wrist','metacarpal')):
-            bone_map[name]='Forearm' if name.startswith('lowerarm') else 'Hand'
+        if name.startswith(('upperarm','lowerarm','wrist','metacarpal')):
+            bone_map[name]='UpperArm' if name.startswith('upperarm') else ('Forearm' if name.startswith('lowerarm') else 'Hand')
+    pad_points={}
     for number,name in enumerate(('Thumb','Index','Middle','Ring','Little'),1):
         for segment in range(1,4):
             source=f'finger{number}-{segment}.{suffix}'
@@ -96,67 +111,52 @@ def build(side):
             bone.head=convert(source_joint(source,'head'));bone.tail=convert(source_joint(source,'tail'))
             bone.parent=rig_data.edit_bones['Hand' if segment==1 else name+str(segment-1)]
             bone.align_roll(Vector((0,0,1)))
-        tip=rig_data.edit_bones.new(name+'Tip');tip.head=bone.tail;tip.tail=bone.tail+(bone.tail-bone.head).normalized()*.005;tip.parent=bone;tip.use_deform=False
+        # Attach the contact marker to the fingertip pad, not a joint inside it.
+        candidates=[converted[i] for i,w in WEIGHTS[f'finger{number}-3.{suffix}'] if w>.9]
+        direction=(bone.tail-bone.head).normalized()
+        furthest=max(p.dot(direction) for p in candidates)
+        pad_point=min((p for p in candidates if p.dot(direction)>furthest-.006),key=lambda p:p.z)
+        pad_points[name]=pad_point
+        tip=rig_data.edit_bones.new(name+'Tip');tip.head=pad_point;tip.tail=pad_point+direction*.005;tip.parent=bone;tip.use_deform=False
     bpy.ops.object.mode_set(mode='OBJECT')
-    groups={n:skin.vertex_groups.new(name=n) for n in set(bone_map.values())}
-    combined={i:{} for i in used}
-    for source,target in bone_map.items():
-        for vertex,weight in WEIGHTS.get(source,[]):
-            if vertex in combined:combined[vertex][target]=combined[vertex].get(target,0)+weight
-    for old,weights in combined.items():
-        total=sum(weights.values())
-        if total<.001:weights={'Forearm':1};total=1
-        for name,weight in weights.items():groups[name].add([mapping[old]],weight/total,'REPLACE')
+    assign_weights(skin,used,bone_map)
     bpy.context.view_layer.objects.active=skin;rig.select_set(False);skin.select_set(True)
     smooth=skin.modifiers.new('Preserve anatomical loops','SUBSURF');smooth.levels=2
     bpy.ops.object.modifier_apply(modifier=smooth.name)
+    # Snap pad markers to the subdivided skin so contact uses the visible surface.
+    for name,pad_point in pad_points.items():
+        group=skin.vertex_groups[name+'3'].index
+        vertices=[v for v in skin.data.vertices if any(g.group==group and g.weight>.99 for g in v.groups)]
+        pad_points[name]=min(vertices,key=lambda v:(v.co-pad_point).length_squared).co.copy()
+    bpy.context.view_layer.objects.active=rig;skin.select_set(False);rig.select_set(True);bpy.ops.object.mode_set(mode='EDIT')
+    for name,point in pad_points.items():
+        tip=rig_data.edit_bones[name+'Tip'];direction=(tip.tail-tip.head).normalized();tip.head=point;tip.tail=point+direction*.005
+    bpy.ops.object.mode_set(mode='OBJECT')
     skin.parent=rig;armature=skin.modifiers.new('Human hand articulation','ARMATURE');armature.object=rig
-    # Sleeve and sewn cuff are fitted around the actual forearm axis.
+    # A continuous fitted sleeve follows the original anatomical arm topology.
+    # Both its upper arm and forearm retain real, fixed bone lengths.
     fabric=make_material('Flight suit olive canvas '+side,(.075,.105,.088))
-    vertices=[];faces=[];rings=26;segments=16
-    for i in range(rings):
-        t=i/(rings-1);distance=.31*(1-t)+.043*t
-        center=arm_axis*distance
-        radius=.050*(1-t)+.034*t
-        fold=.0018*math.sin(i*1.9)+.0012*math.sin(i*4.7)
-        for j in range(segments):
-            angle=j/segments*math.tau
-            vertices.append(tuple(center+Vector((math.cos(angle)*(radius+fold),0,math.sin(angle)*(radius*.85+fold)))))
-        if i:
-            for j in range(segments):
-                a=(i-1)*segments+j;b=(i-1)*segments+(j+1)%segments;faces.append((a,b,b+segments,a+segments))
-    # Fold the open cuff back into the sleeve; no razor-thin or torn-looking edge.
-    previous=(rings-1)*segments
-    for distance,radius in ((.040,.034),(.040,.030),(.049,.030)):
-        start=len(vertices);center=arm_axis*distance
-        for j in range(segments):
-            angle=j/segments*math.tau
-            vertices.append(tuple(center+Vector((math.cos(angle)*radius,0,math.sin(angle)*radius*.85))))
-        for j in range(segments):faces.append((previous+j,previous+(j+1)%segments,start+(j+1)%segments,start+j))
-        previous=start
-    sleeve_mesh=bpy.data.meshes.new(side+' fitted flight sleeve');sleeve_mesh.from_pydata(vertices,[],faces);sleeve_mesh.update();sleeve_mesh.materials.append(fabric)
+    whole=bpy.data.meshes.new('Temporary anatomical normals');whole.from_pydata([tuple(v) for v in converted],[],[[i for i,_ in f] for f in FACES]);whole.update()
+    normals=[v.normal.copy() for v in whole.vertices];bpy.data.meshes.remove(whole)
+    sleeve_faces=[f for f in FACES if all(arm_weight.get(i,0)>.60 for i,_ in f) and sum(converted[i].y for i,_ in f)/len(f)<-.040]
+    sleeve_ids=sorted({i for f in sleeve_faces for i,_ in f});sleeve_map={old:i for i,old in enumerate(sleeve_ids)}
+    vertices=[]
+    for old in sleeve_ids:
+        p=converted[old];near_elbow=math.exp(-((p-elbow).length/.10)**2)
+        fold=.0016*math.sin((p-elbow).length*115)*near_elbow
+        vertices.append(tuple(p+normals[old]*(.007+fold)))
+    sleeve_mesh=bpy.data.meshes.new(side+' continuous flight sleeve');sleeve_mesh.from_pydata(vertices,[],[[sleeve_map[i] for i,_ in f] for f in sleeve_faces]);sleeve_mesh.update();sleeve_mesh.materials.append(fabric)
+    bm=bmesh.new();bm.from_mesh(sleeve_mesh);bmesh.ops.holes_fill(bm,edges=[e for e in bm.edges if e.is_boundary],sides=0);bm.to_mesh(sleeve_mesh);bm.free()
     sleeve=bpy.data.objects.new(side+'Sleeve',sleeve_mesh);scene.collection.objects.link(sleeve)
     for face in sleeve_mesh.polygons:face.use_smooth=True
-    group=sleeve.vertex_groups.new(name='Forearm');group.add(list(range(len(vertices))),1,'REPLACE')
+    assign_weights(sleeve,sleeve_ids,bone_map)
+    bpy.context.view_layer.objects.active=sleeve;rig.select_set(False);sleeve.select_set(True)
+    smooth=sleeve.modifiers.new('Cloth surface','SUBSURF');smooth.levels=1;bpy.ops.object.modifier_apply(modifier=smooth.name)
     sleeve.parent=rig;mod=sleeve.modifiers.new('Sleeve articulation','ARMATURE');mod.object=rig
     # Join without losing existing UVs and weights; one material atlas is baked on export.
     bpy.ops.object.select_all(action='DESELECT');skin.select_set(True);sleeve.select_set(True);bpy.context.view_layer.objects.active=skin;bpy.ops.object.join()
     skin.name=side+'PilotHandSkin'
     rig['asset_kind']='bare human hand with flight sleeve'
-    # The upper sleeve is a separate authored section, attached to the shoulder
-    # in the shot. A reaching arm therefore has an elbow rather than an exposed cut.
-    upper_vertices=[];upper_faces=[]
-    profiles=[(-.035,.002),(0,.047),(.025,.052),(.08,.054),(.18,.055),(.35,.059),(.55,.060),(.78,.063),(1,.065)]
-    for i,(y,radius) in enumerate(profiles):
-        for j in range(16):
-            a=j/16*math.tau
-            upper_vertices.append((math.cos(a)*radius,y,math.sin(a)*radius*.90))
-        if i:
-            for j in range(16):
-                a=(i-1)*16+j;b=(i-1)*16+(j+1)%16;upper_faces.append((a,b,b+16,a+16))
-    upper_data=bpy.data.meshes.new(side+' upper flight sleeve');upper_data.from_pydata(upper_vertices,[],upper_faces);upper_data.materials.append(fabric)
-    upper=bpy.data.objects.new('UpperSleeve'+side,upper_data);scene.collection.objects.link(upper);upper.hide_render=True;upper.hide_set(True)
-    for face in upper_data.polygons:face.use_smooth=True
     scene.world=bpy.data.worlds.new('Neutral hand studio');scene.world.use_nodes=True
     scene.world.node_tree.nodes['Background'].inputs['Color'].default_value=(.075,.085,.09,1)
     scene.world.node_tree.nodes['Background'].inputs['Strength'].default_value=.45
@@ -167,10 +167,11 @@ def build(side):
     scene.render.engine='CYCLES';scene.cycles.samples=32;scene.cycles.device='CPU'
     scene.render.resolution_x=1200;scene.render.resolution_y=900;scene.render.resolution_percentage=100
     scene.view_settings.view_transform='AgX'
-    for view,location in (('back',(.25,.26,.40)),('palm',(-.23,.29,-.39))):
-        camera.location=location;camera.rotation_euler=(Vector((0,.045,0))-camera.location).to_track_quat('-Z','Y').to_euler()
-        scene.render.filepath=str(QA/f'bare_{side.lower()}_{view}.png');bpy.ops.render.render(write_still=True)
-    print('BARE_HAND_BUILT',side,len(skin.data.vertices),'vertices',len(rig_data.bones),'bones',flush=True)
+    if globals().get('RENDER_PREVIEW',True):
+        for view,location in (('back',(.25,.26,.40)),('palm',(-.23,.29,-.39))):
+            camera.location=location;camera.rotation_euler=(Vector((0,.045,0))-camera.location).to_track_quat('-Z','Y').to_euler()
+            scene.render.filepath=str(QA/f'bare_{side.lower()}_{view}.png');bpy.ops.render.render(write_still=True)
+    print('BARE_HAND_BUILT',side,len(skin.data.vertices),'vertices',len(rig_data.bones),'bones','lengths',round((shoulder-elbow).length,3),round(elbow.length,3),flush=True)
     return scene
 
 if __name__=='__main__':

@@ -5,8 +5,10 @@ var skeleton: Skeleton3D
 var finger_bones: Dictionary = {}
 var tip_index := -1
 var pointing := 0.0
-var upper_sleeve: Node3D
-var elbow_index := -1
+var limb_bones: Array[int] = []
+var limb_rest: Array[Transform3D] = []
+var limb_lengths := Vector2.ZERO
+var reach_error := 0.0
 
 func configure(model: PackedScene) -> void:
 	var visual := model.instantiate()
@@ -15,8 +17,11 @@ func configure(model: PackedScene) -> void:
 	for i in skeleton.get_bone_count():
 		finger_bones[skeleton.get_bone_name(i)] = i
 	tip_index = skeleton.find_bone("IndexTip")
-	elbow_index = skeleton.find_bone("Forearm")
-	upper_sleeve = visual.find_child("UpperSleeve*", true, false) as Node3D
+	for bone_name in ["UpperArm", "Forearm", "Hand"]:
+		var index := skeleton.find_bone(bone_name)
+		limb_bones.append(index)
+		limb_rest.append(skeleton.get_bone_global_rest(index))
+	limb_lengths = Vector2(limb_rest[0].origin.distance_to(limb_rest[1].origin), limb_rest[1].origin.distance_to(limb_rest[2].origin))
 	for mesh: MeshInstance3D in visual.find_children("*", "MeshInstance3D", true, false):
 		for surface in mesh.mesh.get_surface_count():
 			var authored := mesh.get_active_material(surface) as BaseMaterial3D
@@ -27,19 +32,23 @@ func configure(model: PackedScene) -> void:
 
 func set_gesture(amount: float) -> void:
 	pointing = clampf(amount, 0, 1)
+	for bone in limb_bones:
+		skeleton.reset_bone_pose(bone)
 	for finger: String in ["Index", "Middle", "Ring", "Little", "Thumb"]:
 		for joint in range(1, 4):
 			var key := finger + str(joint)
 			if not finger_bones.has(key):
 				continue
-			var angle := 0.25 + float(joint - 1) * 0.08
+			var angle := 0.06 + float(joint - 1) * 0.02
 			if finger == "Index":
-				angle = lerpf(angle, 0.015, pointing)
+				angle = lerpf(angle, 0.025, pointing)
 			elif finger == "Thumb":
-				angle = lerpf(0.14, 0.32, pointing)
+				angle = lerpf(0.015, 0.04, pointing)
 			else:
-				angle = lerpf(angle, 0.64 + float(joint - 1) * 0.09, pointing)
-			skeleton.set_bone_pose_rotation(finger_bones[key], Quaternion(Vector3.RIGHT, -angle))
+				angle = lerpf(angle, 0.24 + float(joint - 1) * 0.04, pointing)
+			var bone: int = finger_bones[key]
+			var rest_rotation := skeleton.get_bone_rest(bone).basis.get_rotation_quaternion()
+			skeleton.set_bone_pose_rotation(bone, rest_rotation * Quaternion(Vector3.RIGHT, -angle))
 
 func fingertip() -> Vector3:
 	skeleton.force_update_all_bone_transforms()
@@ -50,9 +59,25 @@ func place_fingertip(target: Vector3, hand_basis: Basis) -> void:
 	global_position += target - fingertip()
 
 func attach_shoulder(shoulder: Vector3) -> void:
-	if upper_sleeve == null: return
-	skeleton.force_update_all_bone_transforms()
-	var elbow := skeleton.to_global(skeleton.get_bone_global_pose(elbow_index).origin)
-	upper_sleeve.global_position = elbow
-	upper_sleeve.look_at(shoulder, Vector3.UP)
-	upper_sleeve.scale = Vector3(1, 1, elbow.distance_to(shoulder))
+	var start := skeleton.to_local(shoulder)
+	var goal := limb_rest[2].origin
+	var distance := start.distance_to(goal)
+	var direction := (goal - start).normalized()
+	var reach := clampf(distance, absf(limb_lengths.x - limb_lengths.y) + 0.006, limb_lengths.x + limb_lengths.y - 0.006)
+	reach_error = absf(distance - reach)
+	goal = start + direction * reach
+	var side := -1.0 if name.begins_with("Left") else 1.0
+	var pole := skeleton.global_basis.inverse() * Vector3(side * 0.7, -0.7, 0.1)
+	pole = (pole - direction * pole.dot(direction)).normalized()
+	var along := (limb_lengths.x * limb_lengths.x + reach * reach - limb_lengths.y * limb_lengths.y) / (2.0 * reach)
+	var elbow := start + direction * along + pole * sqrt(maxf(0, limb_lengths.x * limb_lengths.x - along * along))
+	var upper_direction := (limb_rest[1].origin - limb_rest[0].origin).normalized()
+	var lower_direction := (limb_rest[2].origin - limb_rest[1].origin).normalized()
+	var upper := Transform3D(Basis(Quaternion(upper_direction, (elbow - start).normalized())) * limb_rest[0].basis, start)
+	var lower := Transform3D(Basis(Quaternion(lower_direction, (goal - elbow).normalized())) * limb_rest[1].basis, elbow)
+	var hand := Transform3D(limb_rest[2].basis, goal)
+	var poses: Array[Transform3D] = [upper, upper.affine_inverse() * lower, lower.affine_inverse() * hand]
+	for i in 3:
+		skeleton.set_bone_pose_position(limb_bones[i], poses[i].origin)
+		skeleton.set_bone_pose_rotation(limb_bones[i], poses[i].basis.get_rotation_quaternion())
+		skeleton.set_bone_pose_scale(limb_bones[i], Vector3.ONE)

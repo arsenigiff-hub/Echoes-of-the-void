@@ -8,8 +8,8 @@ extends Node3D
 
 const ARM := preload("res://scripts/intro_arm.gd")
 const SEAT_EYE := Vector3(-0.95, 1.36, 1.80)
-const REST_LEFT := Vector3(-1.17, 0.93, 1.31)
-const REST_RIGHT := Vector3(-0.68, 0.93, 1.32)
+const REST_LEFT := Vector3(-1.17, 0.93, 1.40)
+const REST_RIGHT := Vector3(-0.68, 0.93, 1.40)
 var elapsed := 0.0
 var phase := "GROUND"
 var message_duration := 12.0
@@ -140,10 +140,11 @@ func _update_scene(time: float, preview: bool) -> void:
 		tip = tip.lerp(rest_tip, retract)
 		var gesture := smoothstep(0.0, 0.8, local) * (1.0 - retract)
 		_right.set_gesture(gesture)
-		var wrist_basis := Basis.from_euler(Vector3(-0.12, 0.10, 0.06)).slerp(Basis.from_euler(Vector3(-0.38, 0.08, 0)), gesture)
+		var wrist_basis := Basis.from_euler(Vector3(-0.12, 0.10, 0.06)).slerp(Basis.from_euler(Vector3(-0.18, 0.08, 0)), gesture)
 		_right.place_fingertip(tip, wrist_basis)
 		var lean := smoothstep(0.0, 1.0, local) * (1.0 - smoothstep(10.2, 12.8, local))
-		eye = SEAT_EYE.lerp(Vector3(-0.65, 1.38, 1.40), lean * 0.95)
+		var lean_eye := Vector3(lerpf(-0.72, -0.46, smoothstep(1.5, 9.5, local)), 1.38, 1.22)
+		eye = SEAT_EYE.lerp(lean_eye, lean)
 		head = head.lerp(Vector3(-0.43, -0.32, 0), lean)
 	if local >= 12.8:
 		var settled := smoothstep(12.8, 17.0, local)
@@ -156,8 +157,8 @@ func _update_scene(time: float, preview: bool) -> void:
 	_camera.position = eye
 	_camera.rotation = head
 	_left.position += (eye - SEAT_EYE) * 0.5
-	_left.attach_shoulder(_rig.to_global(eye + Vector3(-0.20, -0.28, 0.22)))
-	_right.attach_shoulder(_rig.to_global(eye + Vector3(0.20, -0.28, 0.22)))
+	_left.attach_shoulder(_rig.to_global(eye + Vector3(-0.19, -0.25, 0.06)))
+	_right.attach_shoulder(_rig.to_global(eye + Vector3(0.19, -0.25, 0.06)))
 	_camera.fov = lerpf(72.0, 74.0, smoothstep(22.0, 38.0, local))
 	_ui.update_time(time, departure_time, message_duration, total_duration)
 	_ui.skip_hint.visible = skip_enabled and time < total_duration - 3
@@ -185,9 +186,9 @@ func _switch_contact(index: int) -> Vector3:
 	return mesh.global_transform * mesh.get_aabb().get_center() + Vector3(0, 0.012, 0)
 
 func _build_screens() -> void:
-	for x in [-1.1, 1.1]:
+	for station in 2:
 		var viewport := SubViewport.new()
-		viewport.size = Vector2i(384, 320)
+		viewport.size = Vector2i(384, 296)
 		viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		add_child(viewport)
 		var background := ColorRect.new()
@@ -196,25 +197,23 @@ func _build_screens() -> void:
 		viewport.add_child(background)
 		var label := Label.new()
 		label.position = Vector2(18, 18)
-		label.size = Vector2(352, 284)
+		label.size = Vector2(348, 260)
 		label.add_theme_font_override("font", preload("res://assetss/ui/fonts/CascadiaMono.ttf"))
-		label.add_theme_font_size_override("font_size", 23)
+		label.add_theme_font_size_override("font_size", 21)
 		label.add_theme_color_override("font_color", Color(0.36, 0.62, 0.42))
 		viewport.add_child(label)
 		_screen_labels.append(label)
-		var visual := MeshInstance3D.new()
-		visual.name = "PreflightCRT"
-		var quad := QuadMesh.new()
-		quad.size = Vector2(0.20, 0.165)
-		visual.mesh = quad
-		visual.position = Vector3(x, 1.335, 0.79)
-		visual.rotation.x = -0.10
-		var material := StandardMaterial3D.new()
-		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		material.albedo_texture = viewport.get_texture()
-		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		var console := _cockpit.get_node("TripoConsole%d" % station)
+		var visual := console.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+		var authored := visual.get_active_material(0) as BaseMaterial3D
+		var material := ShaderMaterial.new()
+		material.shader = preload("res://shaders/intro_crt_surface.gdshader")
+		material.set_shader_parameter("body_texture", authored.albedo_texture)
+		material.set_shader_parameter("body_tint", authored.albedo_color)
+		material.set_shader_parameter("body_roughness", authored.roughness)
+		material.set_shader_parameter("body_specular", authored.metallic_specular)
+		material.set_shader_parameter("screen_texture", viewport.get_texture())
 		visual.material_override = material
-		_rig.add_child(visual)
 
 func seek_for_preview(seconds: float) -> void:
 	_audio.stop_all()
