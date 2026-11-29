@@ -33,6 +33,11 @@ func _run() -> void:
 	for failure in failures:
 		print("FAIL: ", failure)
 	print("GAME_FLOW ", "FAIL" if not failures.is_empty() else "OK")
+	if current_scene != null:
+		current_scene.queue_free()
+		current_scene = null
+	await process_frame
+	await process_frame
 	quit(1 if not failures.is_empty() else 0)
 
 

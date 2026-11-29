@@ -760,7 +760,7 @@ func _hide_mesh(label: String) -> void:
 		(found as MeshInstance3D).visible = false
 
 
-func _build_tripo_props() -> void:
+func _build_pilot_props() -> void:
 	var c0: Vector2 = compartment_ranges["Cockpit"]
 	# Pilot seats (face the window, the left one turned as if its pilot just left).
 	for side in ["L", "R"]:
@@ -773,6 +773,10 @@ func _build_tripo_props() -> void:
 	for x in [-1.1, 1.1]:
 		_place_model("shuttle_crt_console.glb", "TripoConsole%d" % (0 if x < 0 else 1), 0.62,
 			Vector3(x, 0.9, c0.x + 0.55), 0.0)
+
+
+func _build_tripo_props() -> void:
+	_build_pilot_props()
 	# The field radio on the radio operator's desk.
 	var c1: Vector2 = compartment_ranges["CrewBay"]
 	_place_model("shuttle_radio.glb", "TripoRadio", 0.5, Vector3(X(1.4), 0.95, c1.x + 1.4), -90.0)
