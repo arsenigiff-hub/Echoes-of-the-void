@@ -1,6 +1,8 @@
 extends CanvasLayer
 
 var lines := PackedStringArray()
+var line_starts := PackedFloat32Array()
+var reference_duration := 8.359
 var fade: ColorRect
 var speaker: Label
 var subtitle: Label
@@ -29,6 +31,8 @@ func _ready() -> void:
 	speaker = _label(18, Color(0.67, 0.74, 0.72))
 	var message: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/intro_departure.json"))
 	lines = PackedStringArray(message["mira_lines"])
+	line_starts = PackedFloat32Array(message["mira_line_starts"])
+	reference_duration = message["recording_duration"]
 	speaker.text = message["speaker"]
 	_bottom(speaker, -132, -104)
 	subtitle = _label(27, Color(0.92, 0.92, 0.86))
@@ -65,14 +69,17 @@ func _label(size: int, color: Color) -> Label:
 	add_child(label)
 	return label
 
-func update_time(time: float, departure: float, duration: float, total: float) -> void:
-	var message_end := 5.0 + duration
+func update_time(time: float, departure: float, duration: float, total: float, message_start: float) -> void:
+	var message_end := message_start + duration
 	var local := time - departure
-	speaker.visible = time >= 4.6 and time <= message_end + 1.7
+	speaker.visible = time >= message_start and time <= message_end + 1.7
 	subtitle.visible = speaker.visible
-	var fraction := clampf((time - 5.0) / duration, 0.0, 0.999)
-	subtitle.text = lines[mini(lines.size() - 1, int(fraction * lines.size()))]
-	var opacity := smoothstep(4.6, 5.3, time) * (1.0 - smoothstep(message_end + 1.0, message_end + 1.7, time))
+	var recorded_time := maxf(0, time - message_start) * reference_duration / duration
+	var line_index := 0
+	for i in line_starts.size():
+		if recorded_time >= line_starts[i]: line_index = i
+	subtitle.text = lines[line_index]
+	var opacity := smoothstep(message_start, message_start + 0.2, time) * (1.0 - smoothstep(message_end + 1.0, message_end + 1.7, time))
 	speaker.modulate.a = opacity
 	subtitle.modulate.a = opacity
 	status.text = ""

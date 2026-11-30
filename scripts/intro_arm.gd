@@ -30,7 +30,7 @@ func configure(model: PackedScene) -> void:
 				authored.metallic_specular = 0.0
 	set_gesture(0)
 
-func set_gesture(amount: float) -> void:
+func set_gesture(amount: float, curl := 0.24) -> void:
 	pointing = clampf(amount, 0, 1)
 	for bone in limb_bones:
 		skeleton.reset_bone_pose(bone)
@@ -45,7 +45,7 @@ func set_gesture(amount: float) -> void:
 			elif finger == "Thumb":
 				angle = lerpf(0.015, 0.04, pointing)
 			else:
-				angle = lerpf(angle, 0.24 + float(joint - 1) * 0.04, pointing)
+				angle = lerpf(angle, curl + float(joint - 1) * 0.04, pointing)
 			var bone: int = finger_bones[key]
 			var rest_rotation := skeleton.get_bone_rest(bone).basis.get_rotation_quaternion()
 			skeleton.set_bone_pose_rotation(bone, rest_rotation * Quaternion(Vector3.RIGHT, -angle))

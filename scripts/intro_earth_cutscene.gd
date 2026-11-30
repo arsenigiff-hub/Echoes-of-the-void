@@ -10,6 +10,10 @@ const ARM := preload("res://scripts/intro_arm.gd")
 const SEAT_EYE := Vector3(-0.95, 1.36, 1.80)
 const REST_LEFT := Vector3(-1.17, 0.93, 1.40)
 const REST_RIGHT := Vector3(-0.68, 0.93, 1.40)
+const MESSAGE_ALERT_TIME := 2.7
+const MESSAGE_BUTTON_TIME := 5.1
+const MESSAGE_START := 7.6
+const MESSAGE_BUTTON_LOCAL := Vector3(0.1174, 0.4568, 0.255)
 var elapsed := 0.0
 var phase := "GROUND"
 var message_duration := 12.0
@@ -30,12 +34,15 @@ var _audio
 var _switches: Array[Node3D] = []
 var _switch_base: Array[Vector3] = []
 var _screen_labels: Array[Label] = []
+var _screen_materials: Array[ShaderMaterial] = []
+var _message_console: MeshInstance3D
+var message_button_press := 0.0
 
 func _ready() -> void:
 	message_duration = mira_silent_duration
 	if mira_voice != null and mira_voice.get_length() > 0:
 		message_duration = maxf(4, mira_voice.get_length())
-	departure_time = 5.0 + message_duration + 3.0
+	departure_time = MESSAGE_START + message_duration + 3.0
 	total_duration = departure_time + 68.0
 	_world = preload("res://scripts/intro_earth_world.gd").new()
 	_world.name = "EarthLaunchWorld"
@@ -98,7 +105,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _update_scene(time: float, preview: bool) -> void:
 	var local := time - departure_time
-	phase = "HOME_MESSAGE" if time >= 5 and time < 5 + message_duration + 2 else "GROUND"
+	phase = "HOME_MESSAGE" if time >= MESSAGE_START and time < MESSAGE_START + message_duration + 2 else "GROUND"
+	if time >= MESSAGE_ALERT_TIME and time < MESSAGE_START: phase = "OPEN_MESSAGE"
 	if local >= 0: phase = "PREPARATION"
 	if local >= 17: phase = "RELEASE"
 	if local >= 22: phase = "LIFTOFF"
@@ -120,6 +128,21 @@ func _update_scene(time: float, preview: bool) -> void:
 	_right.rotation = Vector3(-0.12, 0.10, 0.06)
 	var eye := SEAT_EYE
 	var head := Vector3(-0.025, -0.23, 0)
+	message_button_press = smoothstep(4.98, MESSAGE_BUTTON_TIME, time) * (1.0 - smoothstep(5.35, 5.55, time))
+	_screen_materials[0].set_shader_parameter("button_press", message_button_press)
+	if time >= 3.1 and time < 7.3:
+		var lean := smoothstep(3.1, 4.7, time) * (1.0 - smoothstep(5.8, 7.3, time))
+		eye = SEAT_EYE.lerp(Vector3(-0.92, 1.40, 1.13), lean)
+		head = head.lerp(Vector3(-0.25, 0.20, 0), lean)
+		var rest_tip: Vector3 = _left.fingertip()
+		var contact := _message_button_contact()
+		var hover := contact + Vector3(0, 0.015, 0.075)
+		var touch := smoothstep(4.7, MESSAGE_BUTTON_TIME, time) * (1.0 - smoothstep(5.35, 5.65, time))
+		var tip := hover.lerp(contact, touch)
+		tip = rest_tip.lerp(tip, smoothstep(3.2, 4.7, time) * (1.0 - smoothstep(5.8, 7.15, time)))
+		_left.set_gesture(lean, 0.44)
+		var hand_basis := Basis.from_euler(Vector3(-0.12, -0.10, -0.06)).slerp(Basis.from_euler(Vector3(0.10, -0.05, -0.08)), lean)
+		_left.place_fingertip(tip, hand_basis)
 	for i in 3:
 		var contact := float(i) * 4.0 + 1.5
 		_switches[i].rotation = _switch_base[i] + Vector3(-0.48 * smoothstep(contact - 0.12, contact + 0.12, local), 0, 0)
@@ -156,20 +179,23 @@ func _update_scene(time: float, preview: bool) -> void:
 		head = head.lerp(Vector3(-0.11, -0.23, 0), home_glance)
 	_camera.position = eye
 	_camera.rotation = head
-	_left.position += (eye - SEAT_EYE) * 0.5
+	if time < 3.1 or time >= 7.3: _left.position += (eye - SEAT_EYE) * 0.5
 	_left.attach_shoulder(_rig.to_global(eye + Vector3(-0.19, -0.25, 0.06)))
 	_right.attach_shoulder(_rig.to_global(eye + Vector3(0.19, -0.25, 0.06)))
 	_camera.fov = lerpf(72.0, 74.0, smoothstep(22.0, 38.0, local))
-	_ui.update_time(time, departure_time, message_duration, total_duration)
+	_ui.update_time(time, departure_time, message_duration, total_duration, MESSAGE_START)
 	_ui.skip_hint.visible = skip_enabled and time < total_duration - 3
-	_audio.update_time(time, departure_time, 5 + message_duration, _last_elapsed, preview)
+	_audio.update_time(time, departure_time, MESSAGE_START + message_duration, _last_elapsed, preview, MESSAGE_START, MESSAGE_ALERT_TIME, MESSAGE_BUTTON_TIME)
 	for label in _screen_labels:
 		var display_power := 1.0
 		if local >= 64.0:
 			display_power = (1.0 - smoothstep(64.0, 64.8, local)) * (0.5 + 0.5 * sin(local * 45.0))
 		label.modulate.a = display_power
 		if local < 0:
-			label.text = "АРИАДНА\n\nЛИЧНОЕ СООБЩЕНИЕ" if time >= 4 else "АРИАДНА\n\nСВЯЗЬ С ЗЕМЛЁЙ\n\nОЖИДАНИЕ"
+			label.text = "АРИАДНА\n\nСВЯЗЬ С ЗЕМЛЁЙ\n\nОЖИДАНИЕ"
+			if time >= MESSAGE_ALERT_TIME:
+				label.text = "ЛИЧНОЕ СООБЩЕНИЕ\n\nМИРА\n\n%s" % ("НОВОЕ  >" if time < MESSAGE_BUTTON_TIME else "ОТКРЫТИЕ ЗАПИСИ" if time < MESSAGE_START else "ВОСПРОИЗВЕДЕНИЕ" if time < MESSAGE_START + message_duration else "КОНЕЦ СООБЩЕНИЯ")
+				label.modulate.a = 0.65 + 0.35 * sin(time * 5.0) if time < MESSAGE_BUTTON_TIME else 1.0
 		else:
 			label.text = "АРИАДНА\nПИТАНИЕ    %s\nНАСОСЫ     %s\nДВИГАТЕЛЬ  %s\n\nВЫСОТА %05d М" % ["ВКЛ" if local >= 1.5 else "---", "ВКЛ" if local >= 5.5 else "---", "ГОТОВ" if local >= 9.5 else "---", int(_world.altitude)]
 
@@ -184,6 +210,9 @@ func _switch_contact(index: int) -> Vector3:
 	if mesh == null:
 		mesh = _switches[index].find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 	return mesh.global_transform * mesh.get_aabb().get_center() + Vector3(0, 0.012, 0)
+
+func _message_button_contact() -> Vector3:
+	return _message_console.to_global(MESSAGE_BUTTON_LOCAL + Vector3(0, -0.002, -0.006) * message_button_press) + Vector3(0, 0.001, 0.001)
 
 func _build_screens() -> void:
 	for station in 2:
@@ -214,6 +243,8 @@ func _build_screens() -> void:
 		material.set_shader_parameter("body_specular", authored.metallic_specular)
 		material.set_shader_parameter("screen_texture", viewport.get_texture())
 		visual.material_override = material
+		_screen_materials.append(material)
+		if station == 0: _message_console = visual
 
 func seek_for_preview(seconds: float) -> void:
 	_audio.stop_all()

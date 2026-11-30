@@ -21,13 +21,20 @@ func _run() -> void:
 	check(intro._scene_ready, "intro did not finish initialization")
 	check(intro._cockpit.get_node_or_null("TripoPilotSeatL") != null, "intro must reuse the playable pilot seat")
 	check(intro._left.skeleton.find_bone("Thumb3") >= 0 and intro._right.skeleton.find_bone("Little3") >= 0, "hands must have five articulated fingers")
-	intro.seek_for_preview(7.0)
+	check(intro.mira_voice != null, "author's Mira recording is missing")
+	intro.seek_for_preview(intro.MESSAGE_BUTTON_TIME)
+	check(intro.phase == "OPEN_MESSAGE", "message must be opened by a physical action")
+	check(intro.message_button_press > 0.99, "message button did not depress")
+	check(intro._left.fingertip().distance_to(intro._message_button_contact()) < 0.008, "left hand misses the message button")
+	check(intro._left.reach_error < 0.003, "message button is beyond anatomical reach")
+	check(not intro._audio.voice_started, "Mira starts before the button action finishes")
+	intro.seek_for_preview(intro.MESSAGE_START + 0.5)
 	var hand_pose: Transform3D = intro._left.transform
 	check(intro._audio.environment_is_silent(), "environmental audio plays over Mira")
 	check(intro.phase == "HOME_MESSAGE", "Mira phase is missing")
-	intro.seek_for_preview(10.0)
+	intro.seek_for_preview(intro.MESSAGE_START + 3.0)
 	check(intro._left.transform.is_equal_approx(hand_pose), "hands move during the personal message")
-	intro.seek_for_preview(5.0 + intro.message_duration + 1.5)
+	intro.seek_for_preview(intro.MESSAGE_START + intro.message_duration + 1.5)
 	check(intro._audio.environment_is_silent(), "the pause after Mira must remain silent")
 	for i in 3:
 		intro.seek_for_preview(intro.departure_time + float(i) * 4.0 + 1.5)
@@ -72,7 +79,7 @@ func _run() -> void:
 	longer.mira_voice = recording
 	root.add_child(longer)
 	current_scene = longer
-	check(is_equal_approx(longer.departure_time, 28.0), "Mira timing does not shift launch preparation")
+	check(is_equal_approx(longer.departure_time, longer.MESSAGE_START + 23.0), "Mira timing does not shift launch preparation")
 	longer._skip()
 	await create_timer(0.8).timeout
 	check(current_scene != null and current_scene.name == "ShuttleBlockout", "skip did not return to the playable shuttle")

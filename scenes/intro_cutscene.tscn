@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3 uid="uid://byjj8bvykid88"]
+[gd_scene load_steps=3 format=3 uid="uid://byjj8bvykid88"]
 
 [ext_resource type="Script" path="res://scripts/intro_earth_cutscene.gd" id="1_script"]
+[ext_resource type="AudioStream" path="res://assetss/audio/intro/mira_message.wav" id="2_mira"]
 
 [node name="IntroCutscene" type="Node3D"]
 script = ExtResource("1_script")
+mira_voice = ExtResource("2_mira")

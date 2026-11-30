@@ -9,6 +9,7 @@ var ignition: AudioStreamPlayer
 var disconnect: AudioStreamPlayer
 var warning: AudioStreamPlayer
 var strain: AudioStreamPlayer
+var notification: AudioStreamPlayer
 var voice_started := false
 
 func _ready() -> void:
@@ -26,6 +27,7 @@ func _ready() -> void:
 	disconnect = _player("ServiceDisconnect", preload("res://assetss/audio/intro/clunk.wav"), -22)
 	warning = _player("PowerFailureWarning", preload("res://assetss/audio/intro/alarm_warning.ogg"), -23)
 	strain = _player("HullStrain", preload("res://assetss/audio/intro/hull_groan.wav"), -19)
+	notification = _player("MessageReceived", preload("res://assetss/audio/intro/message_received.wav"), -8)
 
 func _player(label: String, stream: AudioStream, volume: float) -> AudioStreamPlayer:
 	var player := AudioStreamPlayer.new()
@@ -43,20 +45,22 @@ func _gain(player: AudioStreamPlayer, gain: float, db: float) -> void:
 		player.volume_db = db + linear_to_db(gain)
 		if not player.playing: player.play()
 
-func update_time(time: float, departure: float, message_end: float, previous: float, preview: bool) -> void:
+func update_time(time: float, departure: float, message_end: float, previous: float, preview: bool, message_start: float, alert_time: float, button_time: float) -> void:
 	var local := time - departure
-	if time >= 3.9 and time < message_end + 2.0:
-		for player in [hum, engine, click, ignition, disconnect, warning, strain]: player.stop()
+	if time >= message_start - 0.6 and time < message_end + 2.0:
+		for player in [hum, engine, click, ignition, disconnect, warning, strain, notification]: player.stop()
 	else:
-		var hum_gain := (1.0 - smoothstep(3.0, 3.9, time)) if time < 5.0 else smoothstep(departure - 1.0, departure + 1.0, time)
+		var hum_gain := (1.0 - smoothstep(button_time, message_start - 0.6, time)) if time < message_start else smoothstep(departure - 1.0, departure + 1.0, time)
 		if local >= 64.0: hum_gain = 0.0
 		_gain(hum, hum_gain, -30)
 		_gain(engine, smoothstep(13.0, 23.0, local) * (1.0 - smoothstep(57.0, 63.0, local)), -16)
-	if time >= 5.0 and time < message_end and not voice_started:
+	if time >= message_start and time < message_end and not voice_started:
 		voice_started = true
-		if voice.stream and not preview: voice.play(maxf(0, time - 5.0))
+		if voice.stream and not preview: voice.play(maxf(0, time - message_start))
 	if time >= message_end: voice.stop()
 	if preview: return
+	if previous < alert_time and time >= alert_time: notification.play()
+	if previous < button_time and time >= button_time: click.play()
 	for i in 3:
 		var cue := departure + float(i) * 4.0 + 1.5
 		if previous < cue and time >= cue: click.play()
@@ -70,6 +74,6 @@ func stop_all() -> void:
 	for player: AudioStreamPlayer in get_children(): player.stop()
 
 func environment_is_silent() -> bool:
-	for player in [hum, engine, click, ignition, disconnect, warning, strain]:
+	for player in [hum, engine, click, ignition, disconnect, warning, strain, notification]:
 		if player.playing: return false
 	return true

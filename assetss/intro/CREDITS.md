@@ -32,5 +32,9 @@ Ground materials and sky: Poly Haven, CC0 1.0:
   https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
 
 Other shuttle models, the Earth map and sound effects are reused from the
-existing project. Mira's voice is intentionally unassigned; the author will
-supply the recording.
+existing project. Mira's recording was supplied by the project author on
+2026-11-30, generated with ElevenLabs (Mithi — Moral Kids Stories Character).
+The unmodified source is in `audio_sources/mira_message_original.mp3`;
+the onboard-speaker version and notification tone are prepared by
+`tools/audio/prepare_mira_message.py`. This recording is not part of the
+CC0 model assets listed above.

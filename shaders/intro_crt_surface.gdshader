@@ -6,12 +6,15 @@ uniform vec4 body_tint : source_color = vec4(1.0);
 uniform float body_roughness = 0.9;
 uniform float body_specular = 0.5;
 uniform vec4 glass_bounds = vec4(-0.153, 0.140, 0.634, 0.860);
+uniform float button_press = 0.0;
 varying vec3 model_position;
 varying vec3 model_normal;
 
 void vertex() {
 	model_position = VERTEX;
 	model_normal = NORMAL;
+	float key_mask = (1.0 - smoothstep(0.012, 0.022, distance(VERTEX.xy, vec2(0.1174, 0.4568)))) * step(0.231, VERTEX.z);
+	VERTEX += vec3(0.0, -0.002, -0.006) * button_press * key_mask;
 }
 
 void fragment() {
