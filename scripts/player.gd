@@ -134,6 +134,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _toggle_flashlight() -> void:
 	flashlight_flag = not flashlight_flag
 	flashlight.visible = flashlight_flag
+	var soundscape := get_node_or_null("/root/GameAudio")
+	if soundscape: soundscape.play_cue("flashlight")
 
 
 func _interact_pressed() -> void:

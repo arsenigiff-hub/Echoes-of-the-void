@@ -1,0 +1,182 @@
+[
+  {
+    "file": "key_01.wav",
+    "original_file": "keypress-001.wav",
+    "author": "unicaegames",
+    "pack": "Keyboard Soundpack #1",
+    "source": "https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes",
+    "license": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "7b873548c399b9aa0efbe63052fe1344c5317a9b23455b8be3523f47d434daf1"
+  },
+  {
+    "file": "key_02.wav",
+    "original_file": "keypress-004.wav",
+    "author": "unicaegames",
+    "pack": "Keyboard Soundpack #1",
+    "source": "https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes",
+    "license": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "29e1aea1fb841a0663ce75e9d83e675ddc7ae5cef00c623bdda65a72604fde7e"
+  },
+  {
+    "file": "key_03.wav",
+    "original_file": "keypress-017.wav",
+    "author": "unicaegames",
+    "pack": "Keyboard Soundpack #1",
+    "source": "https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes",
+    "license": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "0f8d80d3f64328936bb699eade15cc89de12b7464833459e539bcf001101e431"
+  },
+  {
+    "file": "detent_01.wav",
+    "original_file": "switch12.wav",
+    "author": "Kenney",
+    "pack": "51 UI sound effects",
+    "source": "https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks",
+    "license": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "d54f8c728ac296c9b3bddc512bbe0c8dd16ab8121bc4b1b4a96d181389a62ccf"
+  },
+  {
+    "file": "detent_02.wav",
+    "original_file": "switch13.wav",
+    "author": "Kenney",
+    "pack": "51 UI sound effects",
+    "source": "https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks",
+    "license": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "5c66a2e13e4fd9a05c8b80a4d3148eee2eedeade39ff9a986e16a627e1cdf87c"
+  },
+  {
+    "file": "toggle.wav",
+    "original_file": "switch1.wav",
+    "author": "Kenney",
+    "pack": "51 UI sound effects",
+    "source": "https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks",
+    "license": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "8524ee5cb3f9d636edad7d82c9fedc0399ec0d4a2b4bead49827d3e06dac01b6"
+  },
+  {
+    "file": "button.flac",
+    "original_file": "mechanical_button-01.flac",
+    "author": "qubodup",
+    "pack": "7 mechanical clicks and buzzes",
+    "source": "https://opengameart.org/content/7-mechanical-clicks-and-buzzes",
+    "license": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "c763eb6d5177c37c422965b47ece95cb824e795d0df3b3f83ae9ef53db161a3e"
+  },
+  {
+    "file": "latch.flac",
+    "original_file": "mechanical_clicks-01.flac",
+    "author": "qubodup",
+    "pack": "7 mechanical clicks and buzzes",
+    "source": "https://opengameart.org/content/7-mechanical-clicks-and-buzzes",
+    "license": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "4a823673791fca5a8bc5437bac95323594c0c5a51da37f90257359f39022137f"
+  },
+  {
+    "file": "movement.flac",
+    "original_file": "mechanical_clicks-02.flac",
+    "author": "qubodup",
+    "pack": "7 mechanical clicks and buzzes",
+    "source": "https://opengameart.org/content/7-mechanical-clicks-and-buzzes",
+    "license": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "89cf42cb3766fe2893eaec806c8a205c0b337e7297ff526d11bbc1d2fcbd7e91"
+  },
+  {
+    "file": "ratchet.flac",
+    "original_file": "mechanical_clicks-03.flac",
+    "author": "qubodup",
+    "pack": "7 mechanical clicks and buzzes",
+    "source": "https://opengameart.org/content/7-mechanical-clicks-and-buzzes",
+    "license": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "d6471866061294b3873de2776096f3231b476807606fafb52850efdb560dce1f"
+  },
+  {
+    "file": "error.flac",
+    "original_file": "buzzerr-01.flac",
+    "author": "qubodup",
+    "pack": "7 mechanical clicks and buzzes",
+    "source": "https://opengameart.org/content/7-mechanical-clicks-and-buzzes",
+    "license": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "11c0213096e59aecc26db79f808a1854741f718f6acebbf2e7e571b4b5926b10"
+  },
+  {
+    "file": "paper_raise.mp3",
+    "original_file": "paper_sound_-_1.mp3",
+    "author": "Luckius",
+    "pack": "Various Paper Sound Effects",
+    "source": "https://opengameart.org/content/various-paper-sound-effects",
+    "license": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "f62e6cab41a9c0a8c67b5752c95e80e6adc681110d579ada982627909be1773d"
+  },
+  {
+    "file": "paper_lower.mp3",
+    "original_file": "paper_sound_-_2.mp3",
+    "author": "Luckius",
+    "pack": "Various Paper Sound Effects",
+    "source": "https://opengameart.org/content/various-paper-sound-effects",
+    "license": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "6e81a68cfe8283f7e0ebfae637f15c1a2de4b9e4a306d0da2338663c6d5d7196"
+  },
+  {
+    "file": "pressure_01.wav",
+    "original_file": "steam hisses - Marker #1.wav",
+    "author": "bart",
+    "pack": "Steam release sounds",
+    "source": "https://opengameart.org/content/steam-release-sounds",
+    "license": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "1dd3462e1320c9a620c35328fee71d4ca30a5284dd9948b24da0faecb476817c"
+  },
+  {
+    "file": "pressure_02.wav",
+    "original_file": "steam hisses - Marker #3.wav",
+    "author": "bart",
+    "pack": "Steam release sounds",
+    "source": "https://opengameart.org/content/steam-release-sounds",
+    "license": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "f064442e7f7974f7f526f5d7dafc62015ea2d0ad7b1ca252e2841df4709ebe24"
+  },
+  {
+    "file": "generator.wav",
+    "original_file": "generator_loop.wav",
+    "author": "bart",
+    "pack": "Steam boiler sound loop",
+    "source": "https://opengameart.org/content/steam-boiler-sound-loop",
+    "license": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "64b174cf8ef71e7f71aa03cf29864ab489f7be1f624456cab916043da38911bd"
+  },
+  {
+    "file": "alarm.ogg",
+    "original_file": "alarm_0.ogg",
+    "author": "yd",
+    "pack": "Short alarm",
+    "source": "https://opengameart.org/content/short-alarm",
+    "license": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "dc76a67748c9cef0b91913fafbe47cf8ee4499c4f813dbe12e028d2806f1eab8"
+  },
+  {
+    "file": "static.mp3",
+    "original_file": "ScatterNoise1.mp3",
+    "author": "xhunterko",
+    "pack": "Static",
+    "source": "https://opengameart.org/content/static",
+    "license": "CC0-1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "712bc6b549d189e112433f609dc0d3a6f07f2d7458f73a08a915c50a1903f124"
+  }
+]

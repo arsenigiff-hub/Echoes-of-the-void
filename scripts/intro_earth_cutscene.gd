@@ -39,6 +39,7 @@ var _message_console: MeshInstance3D
 var message_button_press := 0.0
 
 func _ready() -> void:
+	get_node("/root/GameAudio").enter_scene("intro",self)
 	message_duration = mira_silent_duration
 	if mira_voice != null and mira_voice.get_length() > 0:
 		message_duration = maxf(4, mira_voice.get_length())

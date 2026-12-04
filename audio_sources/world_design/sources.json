@@ -1,0 +1,132 @@
+[
+  {
+    "page": "https://opengameart.org/content/space-ambient",
+    "author": "Author: Osmic",
+    "licenses": [
+      "http://creativecommons.org/licenses/by/3.0/"
+    ],
+    "file": "menu_space.mp3",
+    "original_file": "ville_seppanen-1_g.mp3",
+    "sha256": "2f9d8bfb789a3cca03376ebf480f7212e51ba8798176475c8dac3a2339f3a60f"
+  },
+  {
+    "page": "https://opengameart.org/content/dark-sci-fi-audio-pack",
+    "author": "Author: SRG774",
+    "licenses": [
+      "http://creativecommons.org/publicdomain/zero/1.0/"
+    ],
+    "file": "orbit_airy.mp3",
+    "original_file": "airy_0.mp3",
+    "sha256": "2880297bb0bace79448ea47732aa7db78ea526663ce2791d733e353b6f8adf87"
+  },
+  {
+    "page": "https://opengameart.org/content/dark-sci-fi-audio-pack",
+    "author": "Author: SRG774",
+    "licenses": [
+      "http://creativecommons.org/publicdomain/zero/1.0/"
+    ],
+    "file": "drift_sector.mp3",
+    "original_file": "sector_0.mp3",
+    "sha256": "4f5e7f035dad8ce32d8c04393ec11470da52383dce0ffd421220c2de0ee2bf5d"
+  },
+  {
+    "page": "https://opengameart.org/content/ambience-pack-1-sci-fi-horror",
+    "author": "Author: Joth",
+    "licenses": [
+      "http://creativecommons.org/publicdomain/zero/1.0/"
+    ],
+    "file": "nightmare.mp3",
+    "original_file": "The Surreal Truth.mp3",
+    "sha256": "fe4a94a95aa8f281185f09818d1c9f4cb0da5cd70350bf13b43b5a3c779ce691"
+  },
+  {
+    "page": "https://opengameart.org/content/ambience-pack-1-sci-fi-horror",
+    "author": "Author: Joth",
+    "licenses": [
+      "http://creativecommons.org/publicdomain/zero/1.0/"
+    ],
+    "file": "hull_tension.mp3",
+    "original_file": "Final Captain's Log.mp3",
+    "sha256": "9e8990fcd2221b49b7fbac717cb012085fdc583f82c41c3bf6d2eefe8d8bf6bb"
+  },
+  {
+    "page": "https://opengameart.org/content/wind-loop",
+    "author": "InspectorJ (original); AntumDeluge (loop adaptation)",
+    "licenses": [
+      "http://creativecommons.org/licenses/by/3.0/"
+    ],
+    "file": "earth_wind.flac",
+    "original_file": "wind-01_0.flac",
+    "sha256": "4027477c493e26db8e2ea53793a30e376c4665de67c0333d7480777cd85e1639"
+  },
+  {
+    "page": "https://opengameart.org/content/breathing",
+    "author": "Author: Neostead",
+    "licenses": [
+      "http://creativecommons.org/publicdomain/zero/1.0/"
+    ],
+    "file": "breathing.mp3",
+    "original_file": "Neostead - Breathing.mp3",
+    "sha256": "a8ba2eeda9e5f2a133527ac0e782f255771e20caed2bc24f41f1a10fce438cd0"
+  },
+  {
+    "page": "https://opengameart.org/content/heartbeat-single-sound",
+    "author": "Author: Independent.nu (Submitted by qubodup )",
+    "licenses": [
+      "http://creativecommons.org/publicdomain/zero/1.0/"
+    ],
+    "file": "heartbeat.flac",
+    "original_file": "heartbeat.mp3_.flac",
+    "sha256": "7fe0850daa5c92c6a204fbb0a719ee8f8d2979e3416033d796abd6e30f3c118a"
+  },
+  {
+    "page": "https://opengameart.org/content/equipment-clicks-ii",
+    "author": "Author: LFA",
+    "licenses": [
+      "http://creativecommons.org/publicdomain/zero/1.0/"
+    ],
+    "file": "equipment.wav",
+    "original_file": "equipmentclicks.wav",
+    "sha256": "42d40e4970fcee45b86088dab9c6a6e7f87b6dc29a6dd9dbbf4d98da7a4e3a47"
+  },
+  {
+    "page": "https://opengameart.org/content/spaceshipsounds",
+    "author": "Author: Nia Mi",
+    "licenses": [
+      "http://creativecommons.org/publicdomain/zero/1.0/"
+    ],
+    "file": "drive_start.mp3",
+    "original_file": "SpaceShip1.mp3",
+    "sha256": "dbf66cea0e28757661fd833f22f17286059adddbe3405ee7df1ef4047f71e5e8"
+  },
+  {
+    "page": "https://opengameart.org/content/spaceshipsounds",
+    "author": "Author: Nia Mi",
+    "licenses": [
+      "http://creativecommons.org/publicdomain/zero/1.0/"
+    ],
+    "file": "jump.mp3",
+    "original_file": "SpaceShip3.mp3",
+    "sha256": "091a54d9c71587ad7b8f53d042e6b6be694507f4f41171d671e9ae2642fa14a1"
+  },
+  {
+    "page": "https://opengameart.org/content/spaceshipsounds",
+    "author": "Author: Nia Mi",
+    "licenses": [
+      "http://creativecommons.org/publicdomain/zero/1.0/"
+    ],
+    "file": "power_fail.mp3",
+    "original_file": "SpaceShip4.mp3",
+    "sha256": "ac77d2c145a92a9e30b4e8f32565cc5b13b4acf869d48537ce9fa7d26b59b284"
+  },
+  {
+    "page": "https://opengameart.org/content/202-more-sound-effects",
+    "author": "Author: OwlishMedia",
+    "licenses": [
+      "http://creativecommons.org/publicdomain/zero/1.0/"
+    ],
+    "file": "cloth.wav",
+    "original_file": "Cloth_01.wav",
+    "sha256": "7a2ca69337c8c0524dde4f34aeefbcdc63a8c7528f62fd3e3a6ed98f4c1ff75e"
+  }
+]

@@ -104,6 +104,21 @@ func is_repaired() -> bool:
 	return connected_count == LEFT.size()
 
 
+func get_repair_state() -> Dictionary:
+	return {"latched": Array(_latched)}
+
+
+func restore_repair_state(state: Dictionary) -> void:
+	var saved: Array = state.get("latched", [])
+	_latched.fill(0)
+	connected_count = 0
+	for i in LEFT.size():
+		if i < saved.size() and int(saved[i]) == 1:
+			_latched[i] = 1
+			connected_count += 1
+		_draw_wire(i, _socket(RIGHT.find(LEFT[i])) if _latched[i] else _rest_tip(i))
+
+
 func begin(operator: Player) -> void:
 	if is_focused() or is_repaired() or not is_instance_valid(operator):
 		return

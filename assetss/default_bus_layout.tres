@@ -2,8 +2,66 @@
 
 [sub_resource type="AudioEffectFilter" id="AudioEffectFilter_ba1sp"]
 resource_name = "Filter"
+cutoff_hz = 13500.0
+
+[sub_resource type="AudioEffectHardLimiter" id="AudioEffectHardLimiter_master"]
+resource_name = "Output ceiling"
+ceiling_db = -1.0
+
+[sub_resource type="AudioEffectReverb" id="AudioEffectReverb_foley"]
+resource_name = "Metal cabin"
+predelay_msec = 12.0
+room_size = 0.28
+damping = 0.7
+wet = 0.08
 
 [resource]
 bus/0/volume_db = -2.312501
 bus/0/effect/0/effect = SubResource("AudioEffectFilter_ba1sp")
 bus/0/effect/0/enabled = true
+bus/0/effect/1/effect = SubResource("AudioEffectHardLimiter_master")
+bus/0/effect/1/enabled = true
+bus/1/name = &"ShipAmbience"
+bus/1/solo = false
+bus/1/mute = false
+bus/1/bypass_fx = false
+bus/1/volume_db = 0.0
+bus/1/send = &"Master"
+bus/2/name = &"ShipFoley"
+bus/2/solo = false
+bus/2/mute = false
+bus/2/bypass_fx = false
+bus/2/volume_db = 0.0
+bus/2/send = &"Master"
+bus/2/effect/0/effect = SubResource("AudioEffectReverb_foley")
+bus/2/effect/0/enabled = true
+bus/3/name = &"ShipRadio"
+bus/3/solo = false
+bus/3/mute = false
+bus/3/bypass_fx = false
+bus/3/volume_db = 0.0
+bus/3/send = &"Master"
+bus/4/name = &"ShipAlarm"
+bus/4/solo = false
+bus/4/mute = false
+bus/4/bypass_fx = false
+bus/4/volume_db = 0.0
+bus/4/send = &"Master"
+bus/5/name = &"ShipMusic"
+bus/5/solo = false
+bus/5/mute = false
+bus/5/bypass_fx = false
+bus/5/volume_db = 0.0
+bus/5/send = &"Master"
+bus/6/name = &"ShipUI"
+bus/6/solo = false
+bus/6/mute = false
+bus/6/bypass_fx = false
+bus/6/volume_db = 0.0
+bus/6/send = &"Master"
+bus/7/name = &"ShipSuit"
+bus/7/solo = false
+bus/7/mute = false
+bus/7/bypass_fx = false
+bus/7/volume_db = 0.0
+bus/7/send = &"Master"

@@ -31,12 +31,20 @@ func _ensure_schema() -> void:
 	var statements := [
 		"CREATE TABLE IF NOT EXISTS profiles (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL COLLATE NOCASE UNIQUE, salt TEXT NOT NULL, password_hash TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
 		"CREATE TABLE IF NOT EXISTS saves (id INTEGER PRIMARY KEY AUTOINCREMENT, profile_id INTEGER NOT NULL UNIQUE, chapter INTEGER NOT NULL DEFAULT 0, story_stage INTEGER NOT NULL DEFAULT 0, difficulty TEXT NOT NULL DEFAULT 'standard', playtime_seconds REAL NOT NULL DEFAULT 0, signals_found INTEGER NOT NULL DEFAULT 0, payload TEXT NOT NULL DEFAULT '{}', updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(profile_id) REFERENCES profiles(id) ON DELETE CASCADE)",
-		"CREATE TABLE IF NOT EXISTS records (id INTEGER PRIMARY KEY AUTOINCREMENT, profile_id INTEGER NOT NULL, completed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, playtime_seconds REAL NOT NULL, signals_found INTEGER NOT NULL, difficulty TEXT NOT NULL, FOREIGN KEY(profile_id) REFERENCES profiles(id) ON DELETE CASCADE)",
+		"CREATE TABLE IF NOT EXISTS records (id INTEGER PRIMARY KEY AUTOINCREMENT, profile_id INTEGER NOT NULL, completed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, playtime_seconds REAL NOT NULL, signals_found INTEGER NOT NULL, difficulty TEXT NOT NULL, completion_kind TEXT NOT NULL DEFAULT 'legacy_slice', FOREIGN KEY(profile_id) REFERENCES profiles(id) ON DELETE CASCADE)",
 		"CREATE INDEX IF NOT EXISTS idx_records_score ON records(playtime_seconds ASC, signals_found DESC)"
 	]
 	for statement in statements:
 		if not db.query(statement):
 			push_error("ProfileDB schema error: %s" % db.error_message)
+	# Existing records remain historical slice results; no rows are deleted.
+	if db.query("PRAGMA table_info(records)"):
+		var has_kind := false
+		for column: Dictionary in db.query_result:
+			if String(column.name) == "completion_kind": has_kind = true
+		if not has_kind and not db.query("ALTER TABLE records ADD COLUMN completion_kind TEXT NOT NULL DEFAULT 'legacy_slice'"):
+			push_error("ProfileDB record migration: %s" % db.error_message)
+
 
 
 func list_profiles() -> Array[Dictionary]:
@@ -135,14 +143,14 @@ func load_progress() -> Dictionary:
 	return {"chapter": int(row.chapter), "story_stage": int(row.story_stage), "difficulty": String(row.difficulty), "playtime_seconds": float(row.playtime_seconds), "signals_found": int(row.signals_found), "payload": parsed if parsed is Dictionary else {}, "updated_at": String(row.updated_at)}
 
 
-func add_completion_record(playtime: float, signals_found: int) -> bool:
+func add_completion_record(playtime: float, signals_found: int, kind := "full_game") -> bool:
 	if active_profile_id == 0:
 		return false
-	return db.query_with_bindings("INSERT INTO records(profile_id, playtime_seconds, signals_found, difficulty) VALUES(?, ?, ?, ?)", [active_profile_id, playtime, signals_found, difficulty])
+	return db.query_with_bindings("INSERT INTO records(profile_id, playtime_seconds, signals_found, difficulty, completion_kind) VALUES(?, ?, ?, ?, ?)", [active_profile_id, playtime, signals_found, difficulty, kind])
 
 
 func leaderboard(limit: int = 20) -> Array[Dictionary]:
-	if not db.query_with_bindings("SELECT p.username, r.playtime_seconds, r.signals_found, r.difficulty, r.completed_at FROM records r JOIN profiles p ON p.id = r.profile_id ORDER BY r.playtime_seconds ASC, r.signals_found DESC LIMIT ?", [clampi(limit, 1, 100)]):
+	if not db.query_with_bindings("SELECT p.username, r.playtime_seconds, r.signals_found, r.difficulty, r.completed_at FROM records r JOIN profiles p ON p.id = r.profile_id WHERE r.completion_kind = 'full_game' ORDER BY r.playtime_seconds ASC, r.signals_found DESC LIMIT ?", [clampi(limit, 1, 100)]):
 		return []
 	var result: Array[Dictionary] = []
 	for row in db.query_result:

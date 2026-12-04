@@ -1,4 +1,5 @@
 extends Node3D
+signal power_changed(enabled: bool)
 ## New linear crew shuttle "Ariadna": one deck, one straight passage, five
 ## compartments separated by pressure hatches. Nose is at z=0, the stern at
 ## z=+LENGTH, floor top is y=0. Boxes and cylinders only (no textures yet) so the
@@ -82,6 +83,9 @@ func _ready() -> void:
 	_build_interactions()
 	_build_eva()
 	_build_ambience()
+	var foley := preload("res://scripts/shuttle_foley.gd").new()
+	foley.name = "Foley"
+	add_child(foley)
 	_apply_textures()
 	_build_postfx()
 	_setup_power()
@@ -89,6 +93,24 @@ func _ready() -> void:
 	if player != null:
 		var galley: Vector2 = compartment_ranges["Galley"]
 		player.position = Vector3(0.0, 0.05, (galley.x + galley.y) * 0.5)
+	var story := preload("res://scripts/shuttle_first_signal.gd").new()
+	story.name = "StoryProgression"
+	story.configure(self, player as Player)
+	add_child(story)
+	story.stage_changed.connect(_sync_power_hud)
+	var antenna := preload("res://scripts/shuttle_antenna_repair.gd").new()
+	antenna.name = "AntennaRepair"
+	antenna.configure(story, self, player as Player)
+	add_child(antenna)
+	var drive := preload("res://scripts/shuttle_drive_recovery.gd").new()
+	drive.name = "DriveRecovery"
+	drive.configure(story, self, player as Player)
+	add_child(drive)
+	var final_space := preload("res://scripts/final_space.gd").new()
+	final_space.name = "FinalSpace"
+	final_space.configure(story, self, player as Player)
+	add_child(final_space)
+	get_node("/root/GameAudio").enter_scene("ship",self)
 
 
 func X(value: float) -> float:
@@ -717,7 +739,14 @@ func _animate_oxygen(delta: float) -> void:
 	# trembles with it. Repairs will later drive the target speed and stalling.
 	if _rotor_pivot == null:
 		return
-	var target := 8.0 if powered else 0.0
+	var oxygen_failed := false
+	var reverse_purge := false
+	var story := get_node_or_null("StoryProgression")
+	if story != null:
+		oxygen_failed = bool(story.get("oxygen_system").get("failed"))
+		reverse_purge = bool(story.get("oxygen_system").get("purge_active"))
+	var target := 8.0 if powered and not oxygen_failed else 0.0
+	if powered and reverse_purge: target = -10.0
 	_rotor_speed = lerpf(_rotor_speed, target, clampf(delta * 0.8, 0.0, 1.0))
 	_rotor_pivot.rotate_object_local(Vector3.BACK, _rotor_speed * delta)
 	if _oxygen_unit != null:
@@ -727,7 +756,7 @@ func _animate_oxygen(delta: float) -> void:
 
 
 func _place_model(file: String, label: String, factor: float, pos: Vector3, yaw: float) -> Node3D:
-	var packed := load(TRIPO + file) as PackedScene
+	var packed := load(file if file.begins_with("res://") else TRIPO + file) as PackedScene
 	if packed == null:
 		return null
 	var node := packed.instantiate() as Node3D
@@ -779,7 +808,7 @@ func _build_tripo_props() -> void:
 	_build_pilot_props()
 	# The field radio on the radio operator's desk.
 	var c1: Vector2 = compartment_ranges["CrewBay"]
-	_place_model("shuttle_radio.glb", "TripoRadio", 0.5, Vector3(X(1.4), 0.95, c1.x + 1.4), -90.0)
+	_place_model("res://assetss/blender/shuttle_radio/shuttle_radio.glb", "TripoRadio", 0.5, Vector3(X(1.4), 0.95, c1.x + 1.4), -90.0)
 	# Crew bay: a real locker instead of the grey box (stretched to 1.9 m tall).
 	for part in ["CrewLocker", "LockerDoor"]:
 		_hide_mesh(part)
@@ -791,9 +820,11 @@ func _build_tripo_props() -> void:
 	var c2: Vector2 = compartment_ranges["Galley"]
 	for part in ["CapsuleLid", "Mattress", "Blanket", "Pillow", "SleepCapsule"]:
 		_hide_mesh(part)
-	_place_model("shuttle_sleep_capsule.glb", "TripoCapsule", 1.6, Vector3(-1.55, 0.0, c2.x + 1.5), 0.0)
-	_place_model("shuttle_dresser.glb", "TripoDresser", 1.0, Vector3(X(-1.5), 0.0, c2.x + 3.7), 90.0)
-	_solid_box("TripoDresserBody", Vector3(0.85, 1.0, 0.8), Vector3(X(-1.5), 0.5, c2.x + 3.7))
+	_place_model("res://assetss/blender/sleep_capsule/sleep_capsule.glb", "TripoCapsule", 1.6, Vector3(-1.55, 0.0, c2.x + 1.5), 0.0)
+	# Keep the cabinet clear of the wall ribs and the low cable tray behind it.
+	var dresser_position := Vector3(X(-1.5) + 0.205, 0.0, c2.x + 3.7)
+	_place_model("shuttle_dresser.glb", "TripoDresser", 1.0, dresser_position, 90.0)
+	_solid_box("TripoDresserBody", Vector3(0.85, 1.0, 0.8), dresser_position + Vector3.UP * 0.5)
 	# Galley: the real kitchen unit on the right wall replaces the counter and its clutter.
 	for part in ["GalleyCounter", "Sink", "Tap", "Cup0", "Cup1", "FoodPack1", "FoodPack2", "WetCup", "WetRing"]:
 		_hide_mesh(part)
@@ -1049,6 +1080,10 @@ func _build_eva() -> void:
 		airlock.x - BULKHEAD * 0.5, _environment)
 	_eva.exterior_audio.connect(_set_eva_audio)
 	add_child(_eva)
+	var solar := preload("res://scripts/shuttle_solar_repair.gd").new()
+	solar.name = "SolarRepair"
+	solar.configure(self, _eva, get_node("Player") as Player)
+	add_child(solar)
 
 
 func _set_eva_audio(active: bool) -> void:
@@ -1161,6 +1196,15 @@ func show_message(text: String, seconds := 5.0) -> void:
 
 
 func on_interact(action: String, operator: CharacterBody3D = null) -> void:
+	var drive := get_node_or_null("DriveRecovery")
+	if action == "reactor" and drive != null and bool(drive.get("enabled")):
+		drive.call("use_control", operator)
+		return
+	if action in ["nav", "radio", "capsule", "oxygen"] or action.begins_with("oxygen_") or action.begins_with("radio_"):
+		var story := get_node_or_null("StoryProgression")
+		if story != null:
+			story.call("interact", action)
+			return
 	if action != "breaker" and powered:
 		_play_one("switch.ogg", -14.0)
 	match action:
@@ -1180,8 +1224,10 @@ func on_interact(action: String, operator: CharacterBody3D = null) -> void:
 		"reactor":
 			_interact_reactor(operator as Player)
 		"nav":
-			show_message("КУРС: ПОДТВ. // ЗЕМЛЯ — 4.2 СВ.МИН // ПОСЛЕДНЯЯ КОРРЕКЦИЯ: АВТО." if powered
-				else "КОНСОЛЬ ОБЕСТОЧЕНА. ЭКРАНЫ ТЁМНЫЕ.")
+			if powered and has_node("SolarRepair"):
+				get_node("SolarRepair").diagnose()
+			else:
+				show_message("КОНСОЛЬ ОБЕСТОЧЕНА. ЭКРАНЫ ТЁМНЫЕ.")
 		"radio":
 			show_message("ПРИЁМНИК: ЭФИР ПУСТ. 145.80 МГц — ШУМ." if powered
 				else "ПРИЁМНИК НЕ ПОЛУЧАЕТ ПИТАНИЯ.")
@@ -1199,6 +1245,8 @@ func on_interact(action: String, operator: CharacterBody3D = null) -> void:
 		"hatch":
 			if not _eva.request_exit() and not powered:
 				show_message("ЛЮК ЗАБЛОКИРОВАН. НЕТ ПИТАНИЯ.")
+		"return_to_ship":
+			_eva.request_return()
 
 
 func _on_breaker_focus_changed() -> void:
@@ -1274,6 +1322,13 @@ func _sync_power_hud() -> void:
 		_hud_objective.text = "Подайте питание на щите"
 	elif _power_task_seen:
 		_hud_objective.text = "Запустите реактор"
+	if powered:
+		var story := get_node_or_null("StoryProgression")
+		if story != null:
+			var late: Node = story.get("late_story")
+			if int(story.get("stage")) == 6 or (late != null and bool(late.get("active"))):
+				_hud_objective.text = story.call("objective_text")
+				_hud_objective.visible = not _hud_objective.text.is_empty()
 	var breaker := get_node_or_null("BreakerPanel")
 	if breaker != null:
 		var prompt := "[E] Щит автоматов"
@@ -1360,7 +1415,8 @@ func _stream(file: String, loop := false) -> AudioStream:
 	var key := "%s|%s" % [file, loop]
 	if _stream_cache.has(key):
 		return _stream_cache[key]
-	var stream: AudioStream = load(SND + file)
+	var stereo_path := "res://assetss/audio/world/ship_" + file.get_basename() + ".ogg"
+	var stream: AudioStream = load(stereo_path if ResourceLoader.exists(stereo_path) else SND + file)
 	if stream != null and loop:
 		stream = stream.duplicate()
 		if "loop" in stream:
@@ -1371,14 +1427,7 @@ func _stream(file: String, loop := false) -> AudioStream:
 
 func _build_ambience() -> void:
 	_rng.randomize()
-	# A touch of reverb on the master bus: the ship is a metal tube.
-	if AudioServer.get_bus_effect_count(0) == 0:
-		var reverb := AudioEffectReverb.new()
-		reverb.room_size = 0.35
-		reverb.damping = 0.6
-		reverb.wet = 0.12
-		reverb.dry = 0.95
-		AudioServer.add_bus_effect(0, reverb)
+	# Foley has its own restrained room reverb; speech and Morse stay clear.
 	for label in compartment_ranges:
 		var span: Vector2 = compartment_ranges[label]
 		var centre := Vector3(0, 1.4, (span.x + span.y) * 0.5)
@@ -1386,6 +1435,7 @@ func _build_ambience() -> void:
 		if not loop_info.is_empty():
 			var loop_player := AudioStreamPlayer3D.new()
 			loop_player.name = label + "_Loop"
+			loop_player.bus = &"ShipAmbience"
 			loop_player.stream = _stream(loop_info[0], true)
 			loop_player.volume_db = loop_info[1]
 			loop_player.pitch_scale = loop_info[2]
@@ -1396,6 +1446,7 @@ func _build_ambience() -> void:
 			_room_loops.append(loop_player)
 		var event_player := AudioStreamPlayer3D.new()
 		event_player.name = label + "_Events"
+		event_player.bus = &"ShipAmbience"
 		event_player.unit_size = 3.0
 		event_player.max_distance = 18.0
 		event_player.position = centre
@@ -1409,6 +1460,7 @@ func _build_ambience() -> void:
 			})
 	_step_player = AudioStreamPlayer.new()
 	_step_player.name = "Steps"
+	_step_player.bus = &"ShipFoley"
 	_step_player.volume_db = -8.0
 	add_child(_step_player)
 
@@ -1441,8 +1493,13 @@ func _play_one(file: String, volume_db: float, at: Vector3 = Vector3.INF) -> voi
 		spatial.position = at
 		node = spatial
 	add_child(node)
+	node.set("bus", &"ShipFoley")
 	node.call("play")
 	node.connect("finished", node.queue_free)
+
+
+func play_foley(cue: String, source: Node3D) -> AudioStreamPlayer3D:
+	return get_node("Foley").play(cue, source)
 
 
 func _update_audio(delta: float) -> void:
@@ -1542,9 +1599,13 @@ func _apply_textures() -> void:
 
 
 # Snapshot the authored lighting once so restoring power does not recolor or brighten it.
-var _board_lights: Dictionary = {} # Light3D -> [visible, energy, processing]
+const OXYGEN_ALARM_COLOR := Color(1.0, 0.055, 0.025)
+var _board_lights: Dictionary = {} # Light3D -> [visible, energy, processing, color]
 var _board_glows: Dictionary = {} # local BaseMaterial3D -> [emission enabled, shading mode]
+var _alarm_fixture_materials: Dictionary = {} # local lamp material -> [emission, albedo]
+var _oxygen_alarm_lighting := false
 var _normal_ambient_energy: float
+var _normal_ambient_color: Color
 var _normal_reflection_source: Environment.ReflectionSource
 var _normal_fog_color: Color
 var _psx_material: ShaderMaterial
@@ -1553,6 +1614,7 @@ var powered := false
 
 func _setup_power() -> void:
 	_normal_ambient_energy = _environment.ambient_light_energy
+	_normal_ambient_color = _environment.ambient_light_color
 	_normal_reflection_source = _environment.reflected_light_source
 	_normal_fog_color = _environment.fog_light_color
 	var player := get_node_or_null("Player")
@@ -1561,7 +1623,7 @@ func _setup_power() -> void:
 		# The player's flashlight and repair inspection light are independent of board power.
 		if not light.is_in_group("eva_independent_light") and not _breaker_wiring.is_ancestor_of(light) \
 				and (player == null or not player.is_ancestor_of(light)):
-			_board_lights[light] = [light.visible, light.light_energy, light.is_processing()]
+			_board_lights[light] = [light.visible, light.light_energy, light.is_processing(), light.light_color]
 
 	var copies: Dictionary = {}
 	var planet_ring := get_node_or_null("WindowPlanetRing")
@@ -1590,7 +1652,29 @@ func _power_material(authored: BaseMaterial3D, copies: Dictionary) -> BaseMateri
 		var material := authored.duplicate() as BaseMaterial3D
 		copies[authored] = material
 		_board_glows[material] = [authored.emission_enabled, authored.shading_mode]
+		if _alarm_fixture_materials.has(authored):
+			_alarm_fixture_materials[material] = _alarm_fixture_materials[authored]
+			_alarm_fixture_materials.erase(authored)
 	return copies[authored] as BaseMaterial3D
+
+
+func set_oxygen_alarm(active: bool) -> void:
+	if _oxygen_alarm_lighting == active: return
+	_oxygen_alarm_lighting = active
+	_apply_oxygen_alarm_colors()
+
+
+func _apply_oxygen_alarm_colors() -> void:
+	# Recolor the existing interior sources and their own lenses. Instruments and
+	# the independent flashlight retain their colors; board power still controls visibility.
+	for light: Light3D in _board_lights:
+		if light.is_in_group("oxygen_alarm_room_light"):
+			light.light_color = OXYGEN_ALARM_COLOR if _oxygen_alarm_lighting else _board_lights[light][3]
+	for material: BaseMaterial3D in _alarm_fixture_materials:
+		var original: Array = _alarm_fixture_materials[material]
+		material.emission = OXYGEN_ALARM_COLOR if _oxygen_alarm_lighting else original[0]
+		material.albedo_color = OXYGEN_ALARM_COLOR if _oxygen_alarm_lighting else original[1]
+	_environment.ambient_light_color = Color(0.28,0.015,0.009) if _oxygen_alarm_lighting else _normal_ambient_color
 
 
 ## The breaker switches instantly. The second argument is kept for existing QA scripts.
@@ -1621,7 +1705,9 @@ func set_powered(value: bool, _seconds := 0.0) -> void:
 		for event_player: AudioStreamPlayer3D in _active_room_events:
 			if _active_room_events[event_player] in POWERED_ROOM_EVENTS:
 				event_player.stop()
+	_apply_oxygen_alarm_colors()
 	_sync_power_hud()
+	power_changed.emit(value)
 
 
 func _lamp(label: String, pos: Vector3, color: Color, energy: float, range_m: float,
@@ -1632,6 +1718,7 @@ func _lamp(label: String, pos: Vector3, color: Color, energy: float, range_m: fl
 	light.omni_range = range_m
 	light.light_energy = energy
 	light.light_color = color
+	light.add_to_group("oxygen_alarm_room_light")
 	add_child(light)
 	if flicker:
 		var script: Script = load("res://scripts/light_flicker.gd")
@@ -1642,8 +1729,9 @@ func _lamp(label: String, pos: Vector3, color: Color, energy: float, range_m: fl
 
 
 func _lamp_mesh(label: String, pos: Vector3, size: Vector3, color: Color, on := true) -> void:
-	_deco(label, size, pos, color).get_child(0).set("material_override",
-		_emit(color, 1.4) if on else _mat(Color(0.12, 0.12, 0.12)))
+	var material := _emit(color,1.4) if on else _mat(Color(0.12,0.12,0.12))
+	_deco(label,size,pos,color).get_child(0).set("material_override",material)
+	if on: _alarm_fixture_materials[material] = [material.emission,material.albedo_color]
 
 
 func _build_lights() -> void:

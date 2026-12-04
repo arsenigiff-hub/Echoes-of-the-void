@@ -1,0 +1,347 @@
+[
+  {
+    "file": "key_01.ogg",
+    "sources": [
+      "key_01.wav"
+    ],
+    "loop": false,
+    "channels": 2,
+    "duration": 0.2191,
+    "peak_dbfs": -5.82,
+    "rms_dbfs": -31.92,
+    "seam_delta": null,
+    "bytes": 7637,
+    "sha256": "559e7e91b9bf9be8e46c0767f3408a02d63c2d8a706e165241035fa86b617564"
+  },
+  {
+    "file": "key_02.ogg",
+    "sources": [
+      "key_02.wav"
+    ],
+    "loop": false,
+    "channels": 2,
+    "duration": 0.199,
+    "peak_dbfs": -6.08,
+    "rms_dbfs": -30.7,
+    "seam_delta": null,
+    "bytes": 6910,
+    "sha256": "beb8d43ee9fa113fc386bc70ff36f1e64721060fe1859496743ff9b31dfc4e3b"
+  },
+  {
+    "file": "key_03.ogg",
+    "sources": [
+      "key_03.wav"
+    ],
+    "loop": false,
+    "channels": 2,
+    "duration": 0.2168,
+    "peak_dbfs": -6.55,
+    "rms_dbfs": -30.79,
+    "seam_delta": null,
+    "bytes": 7564,
+    "sha256": "24d47d754c07dbd3c3463763cb202459cd2ca1fbc256372ae0d1377fcb5ad8bb"
+  },
+  {
+    "file": "detent_01.ogg",
+    "sources": [
+      "detent_01.wav"
+    ],
+    "loop": false,
+    "channels": 2,
+    "duration": 0.063,
+    "peak_dbfs": -6.74,
+    "rms_dbfs": -23.94,
+    "seam_delta": null,
+    "bytes": 5474,
+    "sha256": "110ca7b02431a29655c802bd05cb967cb5b5fec87d5763549f751a7a5c451f14"
+  },
+  {
+    "file": "detent_02.ogg",
+    "sources": [
+      "detent_02.wav"
+    ],
+    "loop": false,
+    "channels": 2,
+    "duration": 0.0325,
+    "peak_dbfs": -6.26,
+    "rms_dbfs": -20.56,
+    "seam_delta": null,
+    "bytes": 5215,
+    "sha256": "153fa2713b979cce1ef3622bbff673f9e9ca63acf851a107cab0a952eb414017"
+  },
+  {
+    "file": "paper_raise.ogg",
+    "sources": [
+      "paper_raise.mp3"
+    ],
+    "loop": false,
+    "channels": 2,
+    "duration": 0.4845,
+    "peak_dbfs": -6.68,
+    "rms_dbfs": -29.85,
+    "seam_delta": null,
+    "bytes": 10760,
+    "sha256": "6f414cb357ba26debf1228e80911223e6542be9cf3941f01260f9bb1677825c8"
+  },
+  {
+    "file": "paper_lower.ogg",
+    "sources": [
+      "paper_lower.mp3"
+    ],
+    "loop": false,
+    "channels": 2,
+    "duration": 0.5457,
+    "peak_dbfs": -6.08,
+    "rms_dbfs": -28.45,
+    "seam_delta": null,
+    "bytes": 11857,
+    "sha256": "643d5550ac069e59aafb5d0df79463a91e91732349098110447f6cb09a5fc442"
+  },
+  {
+    "file": "radio_button.ogg",
+    "sources": [
+      "button.flac"
+    ],
+    "loop": false,
+    "channels": 2,
+    "duration": 0.4164,
+    "peak_dbfs": -6.65,
+    "rms_dbfs": -23.71,
+    "seam_delta": null,
+    "bytes": 8859,
+    "sha256": "4b39e25e9c201a82a8f3c17dff21210a384fdc585ec68dfb1dbd1df36e23aa29"
+  },
+  {
+    "file": "purge_press.ogg",
+    "sources": [
+      "toggle.wav"
+    ],
+    "loop": false,
+    "channels": 2,
+    "duration": 0.1784,
+    "peak_dbfs": -6.18,
+    "rms_dbfs": -30.33,
+    "seam_delta": null,
+    "bytes": 6559,
+    "sha256": "2a9226f57ab3191be392aa885856446aaceb877c0bf2deb532d59be9186d97cb"
+  },
+  {
+    "file": "valve_turn.ogg",
+    "sources": [
+      "ratchet.flac"
+    ],
+    "loop": false,
+    "channels": 2,
+    "duration": 0.9,
+    "peak_dbfs": -6.42,
+    "rms_dbfs": -24.27,
+    "seam_delta": null,
+    "bytes": 15112,
+    "sha256": "458f7d95bbc77ec31de4ed8d9568e7cfd30cc8745b9b43c8b100a1e001137e10"
+  },
+  {
+    "file": "filter_door.ogg",
+    "sources": [
+      "movement.flac",
+      "ratchet.flac"
+    ],
+    "loop": false,
+    "channels": 2,
+    "duration": 1.6,
+    "peak_dbfs": -6.14,
+    "rms_dbfs": -25.16,
+    "seam_delta": null,
+    "bytes": 22855,
+    "sha256": "cc04c648b4fac40eeb177458b0c46e77a1b1b8f16a4515566f985358cbe793d1"
+  },
+  {
+    "file": "filter_latch.ogg",
+    "sources": [
+      "latch.flac"
+    ],
+    "loop": false,
+    "channels": 2,
+    "duration": 0.8228,
+    "peak_dbfs": -6.06,
+    "rms_dbfs": -22.31,
+    "seam_delta": null,
+    "bytes": 13883,
+    "sha256": "9f3ac6910a284b58c09d963ada3f695ada6b2d880364ca10f25a7afabf49a779"
+  },
+  {
+    "file": "pressure_release.ogg",
+    "sources": [
+      "pressure_02.wav"
+    ],
+    "loop": false,
+    "channels": 2,
+    "duration": 0.72,
+    "peak_dbfs": -9.37,
+    "rms_dbfs": -26.44,
+    "seam_delta": null,
+    "bytes": 12960,
+    "sha256": "95d495d15d4d150651ce5fa05110cc395a041afea525de24e3134c2d663e99ad"
+  },
+  {
+    "file": "purge_loop.ogg",
+    "sources": [
+      "generator.wav"
+    ],
+    "loop": true,
+    "channels": 2,
+    "duration": 6.8,
+    "peak_dbfs": -9.05,
+    "rms_dbfs": -22.36,
+    "seam_delta": 0.007423,
+    "bytes": 53421,
+    "sha256": "7435416b1d4943132e116b912586f709d187767d76e59ba1aa760a10b167c4ab"
+  },
+  {
+    "file": "filter_run_loop.ogg",
+    "sources": [
+      "generator.wav"
+    ],
+    "loop": true,
+    "channels": 2,
+    "duration": 12.8,
+    "peak_dbfs": -9.94,
+    "rms_dbfs": -23.5,
+    "seam_delta": 0.005212,
+    "bytes": 87343,
+    "sha256": "1dd000cdba34f34f578b26136f82c30fe42e3e74c0a011b9a72ae8eaf6afb9b8"
+  },
+  {
+    "file": "filter_restart.ogg",
+    "sources": [
+      "generator.wav",
+      "button.flac"
+    ],
+    "loop": false,
+    "channels": 2,
+    "duration": 1.2,
+    "peak_dbfs": -8.71,
+    "rms_dbfs": -21.3,
+    "seam_delta": null,
+    "bytes": 14345,
+    "sha256": "e54c127c70fc9e23c62ec757419ddb36dca5c2d02813fd10743687d1cb4d25e0"
+  },
+  {
+    "file": "capsule_close.ogg",
+    "sources": [
+      "generator.wav",
+      "pressure_01.wav",
+      "movement.flac",
+      "latch.flac"
+    ],
+    "loop": false,
+    "channels": 2,
+    "duration": 1.7,
+    "peak_dbfs": -6.5,
+    "rms_dbfs": -22.58,
+    "seam_delta": null,
+    "bytes": 23585,
+    "sha256": "c9086575f32afd59234082aa3ac64ff37a31cfcddfb3cd7551791730463a88f0"
+  },
+  {
+    "file": "capsule_open.ogg",
+    "sources": [
+      "latch.flac",
+      "pressure_02.wav",
+      "generator.wav"
+    ],
+    "loop": false,
+    "channels": 2,
+    "duration": 1.2,
+    "peak_dbfs": -5.88,
+    "rms_dbfs": -21.85,
+    "seam_delta": null,
+    "bytes": 17786,
+    "sha256": "25966c8a01a6d935b5dd6020f1ec16ab36345dd350bc66d35343c1049e984b38"
+  },
+  {
+    "file": "airlock_vent.ogg",
+    "sources": [
+      "pressure_01.wav"
+    ],
+    "loop": false,
+    "channels": 2,
+    "duration": 1.556,
+    "peak_dbfs": -8.03,
+    "rms_dbfs": -25.25,
+    "seam_delta": null,
+    "bytes": 20345,
+    "sha256": "013a9e3f45ecfda6049efe066f85873b7d2b84ddffb5c42aa21c3efb1775058c"
+  },
+  {
+    "file": "airlock_slide.ogg",
+    "sources": [
+      "generator.wav",
+      "movement.flac",
+      "latch.flac"
+    ],
+    "loop": false,
+    "channels": 2,
+    "duration": 0.8,
+    "peak_dbfs": -5.95,
+    "rms_dbfs": -19.64,
+    "seam_delta": null,
+    "bytes": 13761,
+    "sha256": "71cf2da57805bf377364e9055ee42c2490ff0e25a453b3f86d6a307529e75b8b"
+  },
+  {
+    "file": "terminal_error.ogg",
+    "sources": [
+      "error.flac"
+    ],
+    "loop": false,
+    "channels": 2,
+    "duration": 0.2702,
+    "peak_dbfs": -10.27,
+    "rms_dbfs": -24.98,
+    "seam_delta": null,
+    "bytes": 8106,
+    "sha256": "9292accb50d965d9eeede8336c5e0bc44279d56c02cdd164940c59f4f495710f"
+  },
+  {
+    "file": "terminal_confirm.ogg",
+    "sources": [
+      "button.flac"
+    ],
+    "loop": false,
+    "channels": 2,
+    "duration": 0.5,
+    "peak_dbfs": -9.21,
+    "rms_dbfs": -26.38,
+    "seam_delta": null,
+    "bytes": 9844,
+    "sha256": "15e8465751ef11f67acef8948c0b313a58f09c82daf708e610a3285c847e100f"
+  },
+  {
+    "file": "oxygen_alarm_loop.ogg",
+    "sources": [
+      "alarm.ogg"
+    ],
+    "loop": true,
+    "channels": 2,
+    "duration": 4.5,
+    "peak_dbfs": -9.07,
+    "rms_dbfs": -28.87,
+    "seam_delta": 0.0,
+    "bytes": 22969,
+    "sha256": "e6726b231f91b04ea001f21f91275883e76797bf9ac49f2af362865bb6cfadce"
+  },
+  {
+    "file": "radio_static_loop.ogg",
+    "sources": [
+      "static.mp3"
+    ],
+    "loop": true,
+    "channels": 2,
+    "duration": 12.8,
+    "peak_dbfs": -9.8,
+    "rms_dbfs": -22.68,
+    "seam_delta": 0.009401,
+    "bytes": 145802,
+    "sha256": "9d7d9d449aad713dc18797dfdfaf79fbe20e63805b440bfda491390324ad8c33"
+  }
+]

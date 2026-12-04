@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bjtt7yasiwggl"]
 
-[ext_resource type="PackedScene" uid="uid://bvd0sap4ifwc4" path="res://assetss/tripo/shuttle_oxygen_generator.glb" id="1_nbyox"]
+[ext_resource type="PackedScene" path="res://assetss/blender/oxygen_repair/native_generator.glb" id="1_nbyox"]
 [ext_resource type="PackedScene" uid="uid://btoofxwxkbael" path="res://assetss/tripo/shuttle_fan_rotor.glb" id="2_qk27p"]
 
 [node name="OxygenGenerator" type="Node3D" unique_id=828329543]

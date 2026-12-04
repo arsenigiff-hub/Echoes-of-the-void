@@ -54,6 +54,7 @@ func _ready() -> void:
 	_set_active(0)
 	if not _rows.is_empty():
 		_rows[0].grab_focus()
+	get_node("/root/GameAudio").enter_scene("menu",self)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -385,6 +386,11 @@ func _continue_profile() -> void:
 	var save_data: Dictionary = _profile_db.call("load_progress")
 	if save_data.is_empty():
 		_show_notice("// СОХРАНЕНИЙ НЕ НАЙДЕНО")
+		return
+	var payload: Dictionary = save_data.get("payload", {})
+	var late_progress: Dictionary = payload.get("late_story", {})
+	if bool(late_progress.get("completed", false)):
+		_show_notice("// ПРОХОЖДЕНИЕ ЗАВЕРШЕНО. НАЧНИТЕ НОВУЮ ИГРУ.")
 		return
 	_profile_db.set("difficulty", String(save_data.get("difficulty", _profile_db.get("difficulty"))))
 	_profile_db.set("resume_requested", true)

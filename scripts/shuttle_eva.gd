@@ -8,10 +8,10 @@ enum Phase { INTERIOR, DEPARTING, OUTSIDE, RETURNING, NIGHTMARE }
 const DOCK := preload("res://assetss/blender/eva_shuttle_dock/eva_shuttle_dock.glb")
 const PLATFORM := preload("res://assetss/blender/eva_platform/eva_platform.glb")
 const HAND := preload("res://assetss/ui/eva/grip_hand.png")
-const CLUNK := preload("res://assetss/audio/intro/clunk.wav")
-const VENT := preload("res://assetss/audio/intro/whoosh_flyby.wav")
-const GROAN := preload("res://assetss/audio/intro/hull_groan.wav")
-const FABRIC := preload("res://assetss/audio/shuttle/step_04.wav")
+const CLUNK := preload("res://assetss/audio/world/intro_clunk.ogg")
+const VENT := preload("res://assetss/audio/foley/airlock_vent.ogg")
+const GROAN := preload("res://assetss/audio/world/intro_hull_groan.ogg")
+const FABRIC := preload("res://assetss/audio/world/glove_grip.ogg")
 const NIGHTMARE := preload("res://scripts/eva_nightmare.gd")
 const GRIP_LAYER := 1 << 6
 const OUTSIDE_RENDER := 1 << 14
@@ -33,6 +33,8 @@ var _wheel: Node3D
 var _inner: Array[AnimatableBody3D] = []
 var _hull_body: StaticBody3D
 var _outer_body: AnimatableBody3D
+var _return_body: StaticBody3D
+var _return_console: Node3D
 var _platform_body: StaticBody3D
 var _pressure_light: OmniLight3D
 var _space_environment: Environment
@@ -81,8 +83,10 @@ func _ready() -> void:
 	_build_inner_gate()
 	_build_hud()
 	_source = AudioStreamPlayer.new()
+	_source.bus = &"ShipFoley"
 	add_child(_source)
 	_mechanical = AudioStreamPlayer.new()
+	_mechanical.bus = &"ShipFoley"
 	add_child(_mechanical)
 	nightmare = NIGHTMARE.new()
 	nightmare.name = "NightmareRecovery"
@@ -185,6 +189,37 @@ func _build_hatch_collision() -> void:
 		_outer_body.add_child(collider)
 		collider.global_transform = visual.global_transform
 
+func configure_return_console(console: Node3D) -> void:
+	_return_console = console
+	_return_body = StaticBody3D.new()
+	_return_body.name = "AirlockReturnControl"
+	_return_body.collision_layer = 0
+	_return_body.collision_mask = 0
+	_return_body.set_script(preload("res://scripts/shuttle_interactable.gd"))
+	_return_body.set("action_id", "return_to_ship")
+	_return_body.set("prompt", "[E] Вернуться в корабль")
+	_return_body.set("hub", get_parent())
+	console.add_child(_return_body)
+	for mesh: MeshInstance3D in console.find_children("*", "MeshInstance3D", true, false):
+		var shape := CollisionShape3D.new()
+		shape.shape = mesh.mesh.create_trimesh_shape()
+		_return_body.add_child(shape)
+		shape.global_transform = mesh.global_transform
+
+func _aim_return_console() -> bool:
+	if _return_body == null or phase != Phase.OUTSIDE:
+		return false
+	player.interaction_ray.force_raycast_update()
+	return player.interaction_ray.get_collider() == _return_body
+
+func request_return() -> bool:
+	if phase != Phase.OUTSIDE or player.is_interacting or not _aim_return_console():
+		return false
+	player.interacting_object = null
+	_play(_mechanical, CLUNK, -17.0)
+	_arrive()
+	return true
+
 func _key_on_safe_layer(light: Light3D) -> void:
 	light.add_to_group("eva_independent_light")
 
@@ -275,6 +310,7 @@ func _build_hud() -> void:
 
 
 func _play(audio: AudioStreamPlayer, clip: AudioStream, decibels: float, pitch := 1.0) -> void:
+	audio.bus = &"ShipSuit" if phase in [Phase.OUTSIDE,Phase.NIGHTMARE] else &"ShipFoley"
 	audio.stream = clip
 	audio.volume_db = decibels
 	audio.pitch_scale = pitch
@@ -290,6 +326,12 @@ func _tracks() -> Tween:
 
 
 func request_exit() -> bool:
+	var story := get_parent().get_node_or_null("StoryProgression")
+	if story != null:
+		var oxygen: Node = story.get("oxygen_system")
+		if oxygen != null and bool(oxygen.get("failed")):
+			get_parent().call("show_message", "ШЛЮЗ ЗАБЛОКИРОВАН: СНАЧАЛА ВОССТАНОВИТЕ КИСЛОРОД.")
+			return false
 	if phase != Phase.INTERIOR or not powered or player.is_interacting \
 			or player.global_position.x > -0.95 or absf(player.global_position.z - port_z) > 1.25:
 		return false
@@ -352,6 +394,7 @@ func _depart() -> void:
 
 func _arrive() -> void:
 	phase = Phase.RETURNING
+	player.interacting_object = null
 	_detach_tether()
 	_stop_grip()
 	_lock_controls()
@@ -385,6 +428,7 @@ func _arrive() -> void:
 	player.eva_mouse_only = false
 	player.is_interacting = false
 	player.camera_position_managed = false
+	player.interacting_object = null
 	_pressure_light.light_color = Color(1.0, 0.34, 0.13)
 	_hint.hide()
 	phase = Phase.INTERIOR
@@ -400,6 +444,7 @@ func _set_outer_collision(closed: bool) -> void:
 
 
 func _slide_inner(open: bool) -> void:
+	get_parent().call("play_foley", "airlock_slide", _inner[0])
 	var doors := _tracks().set_parallel()
 	doors.tween_property(_inner[0], "position:x", -0.75 if open else -0.236, 0.76)
 	doors.tween_property(_inner[1], "position:x", 0.75 if open else 0.236, 0.76)
@@ -472,7 +517,11 @@ func _notification(what: int) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _return_body != null:
+		_return_body.collision_layer = (1 | GRIP_LAYER) if _hull_root.visible else 0
 	if phase != Phase.OUTSIDE:
+		return
+	if player.is_interacting:
 		return
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and DisplayServer.get_name() != "headless":
 		_stop_grip()
@@ -483,7 +532,7 @@ func _physics_process(delta: float) -> void:
 		_tether_pending = false
 		if tether_attached:
 			_detach_tether()
-			_play(_mechanical, CLUNK, -23.0, 1.1)
+			get_node("/root/GameAudio").play_cue("tether_detach")
 		else:
 			_attach_tether()
 	var target: Dictionary = {} if gripping else _aim_surface()
@@ -508,7 +557,9 @@ func _physics_process(delta: float) -> void:
 	_dot.visible = not gripping
 	_dot.color = Color(0.85, 0.89, 0.70, 0.92) if not target.is_empty() or return_target \
 		else Color(0.67, 0.73, 0.74, 0.36)
-	if gripping:
+	if _aim_return_console():
+		_hint.text = "[E] Вернуться в корабль"
+	elif gripping:
 		_hint.text = "Тяните мышь · Отпустите ЛКМ для перехвата"
 	elif return_target:
 		_hint.text = "ЛКМ — вернуться в шлюз"
@@ -659,7 +710,7 @@ func _attach_tether() -> bool:
 	tether_attached = true
 	_tether_mesh.show()
 	_update_tether()
-	_play(_mechanical, CLUNK, -21.0, 0.91)
+	get_node("/root/GameAudio").play_cue("tether_attach")
 	return true
 
 

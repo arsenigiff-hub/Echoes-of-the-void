@@ -1,0 +1,11 @@
+{
+  "source": "assetss/tripo/shuttle_oxygen_generator.glb",
+  "source_faces": 10754,
+  "partition_faces": {
+    "NativeFilterDoor": 804,
+    "NativeFlowControl": 35,
+    "NativePurgeButton": 6,
+    "CabinetArt": 9909
+  },
+  "added_faces": 0
+}

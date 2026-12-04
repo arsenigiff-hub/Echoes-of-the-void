@@ -50,6 +50,17 @@ func set_gesture(amount: float, curl := 0.24) -> void:
 			var rest_rotation := skeleton.get_bone_rest(bone).basis.get_rotation_quaternion()
 			skeleton.set_bone_pose_rotation(bone, rest_rotation * Quaternion(Vector3.RIGHT, -angle))
 
+func set_grip(amount: float) -> void:
+	set_gesture(0.0)
+	for finger: String in ["Index", "Middle", "Ring", "Little", "Thumb"]:
+		for joint in range(1, 4):
+			var key := finger + str(joint)
+			if not finger_bones.has(key): continue
+			var angle := amount * (0.65 if finger == "Thumb" else 1.0) + float(joint - 1) * 0.06
+			var bone: int = finger_bones[key]
+			var rest := skeleton.get_bone_rest(bone).basis.get_rotation_quaternion()
+			skeleton.set_bone_pose_rotation(bone, rest * Quaternion(Vector3.RIGHT, -angle))
+
 func fingertip() -> Vector3:
 	skeleton.force_update_all_bone_transforms()
 	return skeleton.to_global(skeleton.get_bone_global_pose(tip_index).origin)

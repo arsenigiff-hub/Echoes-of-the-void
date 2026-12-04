@@ -1,5 +1,5 @@
 extends SceneTree
-## Tests live ray hits, press/drag/release, interlocked gates and mouse-only return.
+## Tests live rays, hand-over-hand motion, the return button and restored gravity.
 
 const EVA := preload("res://scripts/shuttle_eva.gd")
 var shuttle: Node3D
@@ -119,6 +119,11 @@ func _run() -> void:
 			and player.global_position.x > -2.28 and hatch.collision_layer == 1 and not eva.tether_attached,
 			"return did not restore the sealed, walkable airlock")
 		if ready:
+			player.global_position.y = 0.30
+			player.velocity = Vector3.ZERO
+			await _frames(35)
+			_check(player.is_on_floor() and player.global_position.y < 0.08,
+				"normal gravity did not bring the player down to the interior floor")
 			await _photo("04_return")
 	for message in failures:
 		print("FAIL: ", message)
@@ -174,11 +179,20 @@ func _test_grip() -> void:
 	_q()
 	await _frames(2)
 	_check(eva.tether_attached, "could not attach rope before testing airlock return")
-	_aim(Vector3(-3.78, 1.16, eva.port_z))
-	_click(true)
+	_aim(player.camera.global_position + Vector3.LEFT * 5.0)
+	var press := InputEventKey.new()
+	press.physical_keycode = KEY_E
+	press.pressed = true
+	root.push_input(press, true)
+	await _frames(2)
+	_check(eva.phase == EVA.Phase.OUTSIDE, "E away from the return button started entry")
+	var console := eva.get("_return_console") as Node3D
+	_aim(console.to_global(Vector3(0, 0.20, 0.11)))
+	await _frames(2)
+	_check(player.interaction_ray.get_collider() == eva.get("_return_body"), "physical return button is blocked from the EVA landing")
+	root.push_input(press, true)
 	await _frames(4)
-	_click(false)
-	_check(eva.phase == EVA.Phase.RETURNING or eva.phase == EVA.Phase.INTERIOR, "outer aperture cannot be clicked to return")
+	_check(eva.phase == EVA.Phase.RETURNING or eva.phase == EVA.Phase.INTERIOR, "E on the physical button did not start entry")
 
 
 func _test_momentum(hit: Dictionary) -> void:

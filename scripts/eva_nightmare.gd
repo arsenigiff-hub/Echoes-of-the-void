@@ -125,11 +125,13 @@ func _make_sound(breathing: bool) -> AudioStreamWAV:
 func _build_audio() -> void:
 	_heart = AudioStreamPlayer.new()
 	_heart.name = "Heartbeat"
-	_heart.stream = _make_sound(false)
+	_heart.stream = get_node("/root/GameAudio").stream("heartbeat",true)
+	_heart.bus = &"ShipSuit"
 	add_child(_heart)
 	_breath = AudioStreamPlayer.new()
 	_breath.name = "SuitBreathing"
-	_breath.stream = _make_sound(true)
+	_breath.stream = get_node("/root/GameAudio").stream("panic_breath",true)
+	_breath.bus = &"ShipSuit"
 	add_child(_breath)
 
 
