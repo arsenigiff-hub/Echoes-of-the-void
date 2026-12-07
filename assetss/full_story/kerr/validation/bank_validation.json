@@ -1,0 +1,1029 @@
+{
+  "passed": true,
+  "ready_banks": 35,
+  "expected_banks": 35,
+  "unique_source_rays_including_reused_legacy": 5406720,
+  "reference_samples": 400,
+  "reference_mismatches": 0,
+  "max_accepted_constraint_peak_or_bound": 0.0001,
+  "max_fp16_escape_norm_error": 0.0004177413059760493,
+  "lut_bytes": 220200960,
+  "problems": [],
+  "banks": [
+    {
+      "id": "r24_t79",
+      "observer_r": 24,
+      "observer_theta_degrees": 79,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.968568925326281e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.00041106835106607953,
+      "disk_radius_range_fp16": [
+        2.323818447998951,
+        15.00072235911211
+      ],
+      "fallback_rays": 375,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r24_t79p5",
+      "observer_r": 24,
+      "observer_theta_degrees": 79.5,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.965904120204591e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.0004177413059760493,
+      "disk_radius_range_fp16": [
+        2.3233257212940597,
+        15.000602201453447
+      ],
+      "fallback_rays": 373,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r24_t80",
+      "observer_r": 24,
+      "observer_theta_degrees": 80,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.963372303359945e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.0004047974685201794,
+      "disk_radius_range_fp16": [
+        2.322719417345642,
+        15.00029919643825
+      ],
+      "fallback_rays": 369,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r24_t80p5",
+      "observer_r": 24,
+      "observer_theta_degrees": 80.5,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.960938841906918e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.00040880430268019907,
+      "disk_radius_range_fp16": [
+        2.324183080704048,
+        15.000317888070375
+      ],
+      "fallback_rays": 369,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r24_t81",
+      "observer_r": 24,
+      "observer_theta_degrees": 81,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.958633214568562e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.00040880430268019907,
+      "disk_radius_range_fp16": [
+        2.323798543947294,
+        15.000863114002442
+      ],
+      "fallback_rays": 368,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r25_t79",
+      "observer_r": 25,
+      "observer_theta_degrees": 79,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.994434787321635e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.00040463367381993187,
+      "disk_radius_range_fp16": [
+        2.3246080481247087,
+        15.000758851247534
+      ],
+      "fallback_rays": 392,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r25_t79p5",
+      "observer_r": 25,
+      "observer_theta_degrees": 79.5,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.988590856531903e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.00041767736848841164,
+      "disk_radius_range_fp16": [
+        2.3243184689860072,
+        15.001131650834349
+      ],
+      "fallback_rays": 386,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r25_t80",
+      "observer_r": 25,
+      "observer_theta_degrees": 80,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 393216,
+      "accepted_constraint_peak_or_bound": 0.0001,
+      "constraint_value_is_bound": true,
+      "reference_samples": 60,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.00040463367381993187,
+      "disk_radius_range_fp16": [
+        2.321770514990615,
+        14.999882284338312
+      ],
+      "fallback_rays": 385,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r25_t80p5",
+      "observer_r": 25,
+      "observer_theta_degrees": 80.5,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.996971852643756e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.0004092809448714707,
+      "disk_radius_range_fp16": [
+        2.3209490689561623,
+        15.002698019888841
+      ],
+      "fallback_rays": 384,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r25_t81",
+      "observer_r": 25,
+      "observer_theta_degrees": 81,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.991951540071292e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.00041059170972634895,
+      "disk_radius_range_fp16": [
+        2.3220309178202148,
+        15.001223832113887
+      ],
+      "fallback_rays": 382,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r32_t79",
+      "observer_r": 32,
+      "observer_theta_degrees": 79,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.98443476050772e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.0004123791135790533,
+      "disk_radius_range_fp16": [
+        2.324423285708741,
+        15.001995716846517
+      ],
+      "fallback_rays": 470,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r32_t79p5",
+      "observer_r": 32,
+      "observer_theta_degrees": 79.5,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.998641639345833e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.0004090907500696739,
+      "disk_radius_range_fp16": [
+        2.3342062361864597,
+        14.999422698037884
+      ],
+      "fallback_rays": 469,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r32_t80",
+      "observer_r": 32,
+      "observer_theta_degrees": 80,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.983215827472879e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.0004082084996217539,
+      "disk_radius_range_fp16": [
+        2.323297808615919,
+        15.00080678677485
+      ],
+      "fallback_rays": 467,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r32_t80p5",
+      "observer_r": 32,
+      "observer_theta_degrees": 80.5,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.996510376752982e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.0004067785708339322,
+      "disk_radius_range_fp16": [
+        2.3234250548695785,
+        14.99741595580927
+      ],
+      "fallback_rays": 471,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r32_t81",
+      "observer_r": 32,
+      "observer_theta_degrees": 81,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.982590844396075e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.0004063019274505031,
+      "disk_radius_range_fp16": [
+        2.3356600695542693,
+        14.997744072709995
+      ],
+      "fallback_rays": 481,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r44_t79",
+      "observer_r": 44,
+      "observer_theta_degrees": 79,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.958939467878032e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.0004010588352436617,
+      "disk_radius_range_fp16": [
+        2.323627993894597,
+        14.9953524701197
+      ],
+      "fallback_rays": 397,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r44_t79p5",
+      "observer_r": 44,
+      "observer_theta_degrees": 79.5,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.961821947070419e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.00040880430268019907,
+      "disk_radius_range_fp16": [
+        2.321190664655657,
+        14.989997071615166
+      ],
+      "fallback_rays": 398,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r44_t80",
+      "observer_r": 44,
+      "observer_theta_degrees": 80,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 0.0001,
+      "constraint_value_is_bound": true,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.00041362256726573676,
+      "disk_radius_range_fp16": [
+        2.3222799198442168,
+        15.000107828388476
+      ],
+      "fallback_rays": 418,
+      "precision_repair_rays": 6
+    },
+    {
+      "id": "r44_t80p5",
+      "observer_r": 44,
+      "observer_theta_degrees": 80.5,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.973982250372282e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.00040070135068348556,
+      "disk_radius_range_fp16": [
+        2.321002947386744,
+        14.995859210363081
+      ],
+      "fallback_rays": 421,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r44_t81",
+      "observer_r": 44,
+      "observer_theta_degrees": 81,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.989745987693916e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.0004076596541708888,
+      "disk_radius_range_fp16": [
+        2.3231221280658776,
+        14.99658279436332
+      ],
+      "fallback_rays": 438,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r60_t79",
+      "observer_r": 60,
+      "observer_theta_degrees": 79,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.968126868670168e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.000405870787178797,
+      "disk_radius_range_fp16": [
+        2.3282972438512006,
+        14.989410731647567
+      ],
+      "fallback_rays": 354,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r60_t79p5",
+      "observer_r": 60,
+      "observer_theta_degrees": 79.5,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.96578975981789e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.0004059900448787346,
+      "disk_radius_range_fp16": [
+        2.3234892910570384,
+        14.998021440351529
+      ],
+      "fallback_rays": 361,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r60_t80",
+      "observer_r": 60,
+      "observer_theta_degrees": 80,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 0.0001,
+      "constraint_value_is_bound": true,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.00040515524127837654,
+      "disk_radius_range_fp16": [
+        2.334724851484884,
+        14.994610135974954
+      ],
+      "fallback_rays": 373,
+      "precision_repair_rays": 14
+    },
+    {
+      "id": "r60_t80p5",
+      "observer_r": 60,
+      "observer_theta_degrees": 80.5,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.961400786993157e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.0004140473542935119,
+      "disk_radius_range_fp16": [
+        2.3258106582212377,
+        14.994450877871662
+      ],
+      "fallback_rays": 371,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r60_t81",
+      "observer_r": 60,
+      "observer_theta_degrees": 81,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.959354386031648e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.00039943089251404107,
+      "disk_radius_range_fp16": [
+        2.3210777279593904,
+        15.000151061251069
+      ],
+      "fallback_rays": 382,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r82_t79",
+      "observer_r": 82,
+      "observer_theta_degrees": 79,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.821823698769839e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.00041428567416867956,
+      "disk_radius_range_fp16": [
+        2.388994645826073,
+        14.987760000383698
+      ],
+      "fallback_rays": 348,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r82_t79p5",
+      "observer_r": 82,
+      "observer_theta_degrees": 79.5,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.82387772626757e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.0004014163196761622,
+      "disk_radius_range_fp16": [
+        2.392333573279923,
+        14.984777005623545
+      ],
+      "fallback_rays": 347,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r82_t80",
+      "observer_r": 82,
+      "observer_theta_degrees": 80,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 0.0001,
+      "constraint_value_is_bound": true,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.0004135707143733125,
+      "disk_radius_range_fp16": [
+        2.395842201105928,
+        14.986321665915215
+      ],
+      "fallback_rays": 346,
+      "precision_repair_rays": 42
+    },
+    {
+      "id": "r82_t80p5",
+      "observer_r": 82,
+      "observer_theta_degrees": 80.5,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.914766968746715e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.0004094485243644197,
+      "disk_radius_range_fp16": [
+        2.3626712232435274,
+        14.992004806892332
+      ],
+      "fallback_rays": 352,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r82_t81",
+      "observer_r": 82,
+      "observer_theta_degrees": 81,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.91321313340419e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.00040145826228565884,
+      "disk_radius_range_fp16": [
+        2.3288446120711557,
+        15.001891080541535
+      ],
+      "fallback_rays": 364,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r112_t79",
+      "observer_r": 112,
+      "observer_theta_degrees": 79,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.966967850587073e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.0003989538649300517,
+      "disk_radius_range_fp16": [
+        2.3611859577757244,
+        14.98407612205188
+      ],
+      "fallback_rays": 335,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r112_t79p5",
+      "observer_r": 112,
+      "observer_theta_degrees": 79.5,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.96960870389791e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.0004120216330640858,
+      "disk_radius_range_fp16": [
+        2.3212471566211086,
+        14.988911026684665
+      ],
+      "fallback_rays": 340,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r112_t80",
+      "observer_r": 112,
+      "observer_theta_degrees": 80,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 0.0001,
+      "constraint_value_is_bound": true,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.0004119529480136608,
+      "disk_radius_range_fp16": [
+        2.3318026381087273,
+        14.972715995225503
+      ],
+      "fallback_rays": 345,
+      "precision_repair_rays": 63
+    },
+    {
+      "id": "r112_t80p5",
+      "observer_r": 112,
+      "observer_theta_degrees": 80.5,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.974525580724076e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.0004084468208878089,
+      "disk_radius_range_fp16": [
+        2.34156677286432,
+        14.99024137316612
+      ],
+      "fallback_rays": 344,
+      "precision_repair_rays": 0
+    },
+    {
+      "id": "r112_t81",
+      "observer_r": 112,
+      "observer_theta_degrees": 81,
+      "checks": {
+        "finite": true,
+        "binary_masks": true,
+        "exclusive": true,
+        "masked_zero": true,
+        "captured_zero": true,
+        "no_invalid_unresolved": true,
+        "file_sizes_correct": true,
+        "observer_matches_manifest": true,
+        "hashes_match": true,
+        "disk_domain_with_fp16_tolerance": true
+      },
+      "source_ray_count": 147456,
+      "accepted_constraint_peak_or_bound": 9.976801294708921e-05,
+      "constraint_value_is_bound": false,
+      "reference_samples": 10,
+      "reference_mismatches": 0,
+      "escape_norm_error_fp16": 0.00040145826228565884,
+      "disk_radius_range_fp16": [
+        2.3513309199976327,
+        14.994907913561244
+      ],
+      "fallback_rays": 343,
+      "precision_repair_rays": 0
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "r82_t80",
+    "status": "ready",
+    "rays": 42,
+    "seconds": 0.8233962059020996,
+    "radial_peak": 6.520157838210653e-06,
+    "polar_peak": 2.0464095521158714e-15,
+    "method": "DOP853 same Kerr equations; rtol=min(2e-10,2e-10*(25/observer_r)^4), floor5e-14. Only explicitly invalid face0 rays recomputed. Other accepted rays retain their previously proven <=1e-4 bound."
+  },
+  {
+    "id": "r44_t80",
+    "status": "ready",
+    "rays": 6,
+    "seconds": 0.1291821002960205,
+    "radial_peak": 1.2378279579749103e-05,
+    "polar_peak": 9.864363866994412e-16,
+    "method": "DOP853 same Kerr equations; rtol=min(2e-10,2e-10*(25/observer_r)^4), floor5e-14. Only explicitly invalid face0 rays recomputed. Other accepted rays retain their previously proven <=1e-4 bound."
+  },
+  {
+    "id": "r60_t80",
+    "status": "ready",
+    "rays": 14,
+    "seconds": 0.25360798835754395,
+    "radial_peak": 9.567995885989575e-06,
+    "polar_peak": 1.0108382536132618e-15,
+    "method": "DOP853 same Kerr equations; rtol=min(2e-10,2e-10*(25/observer_r)^4), floor5e-14. Only explicitly invalid face0 rays recomputed. Other accepted rays retain their previously proven <=1e-4 bound."
+  },
+  {
+    "id": "r112_t80",
+    "status": "ready",
+    "rays": 63,
+    "seconds": 1.317854881286621,
+    "radial_peak": 6.3785536806202195e-06,
+    "polar_peak": 1.3312167666315526e-15,
+    "method": "DOP853 same Kerr equations; rtol=min(2e-10,2e-10*(25/observer_r)^4), floor5e-14. Only explicitly invalid face0 rays recomputed. Other accepted rays retain their previously proven <=1e-4 bound."
+  }
+]

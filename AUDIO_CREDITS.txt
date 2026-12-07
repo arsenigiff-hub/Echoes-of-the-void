@@ -43,9 +43,17 @@ Prepared-file provenance and measurements: assetss/audio/world/build_manifest.js
 Keep these credits with any exported or submitted copy of the game.
 
 
-FINAL SPACE / 3D ASSET
+LEGACY SPACE / ARCHIVED 3D ASSET
 #24 Dizzying space travel - Inktober2019 — Canary Games
 https://sketchfab.com/3d-models/24-dizzying-space-travel-inktober2019-08ee5e4cabee421ebf0b2cc927d4d6fc
 License: Creative Commons Attribution (CC BY).
 Adapted in-game: vortex geometry, material replacement, added accretion/lensing meshes.
 Full attribution also bundled in assetss/full_story/celestial/CANARY_GAMES_ATTRIBUTION.txt.
+
+FINAL SHUTTLE SPACE / KERR OPTICS
+Numerical Kerr point-ray transfer tables and Godot renderer authored for this project.
+Equation/convention reference: James, von Tunzelmann, Franklin & Thorne (2015),
+Gravitational lensing by spinning black holes in astrophysics, and in the movie Interstellar.
+https://arxiv.org/abs/1502.03808
+Original implementation; no DNGR source code or movie imagery used.
+Variant B uses artistic emission/colour compression; see docs/KERR_BLACK_HOLE.md.

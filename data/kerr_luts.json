@@ -1,0 +1,252 @@
+{
+	"banks": [
+		{
+			"disk": "res://assetss/full_story/kerr/r24_t79_disk.res",
+			"escape": "res://assetss/full_story/kerr/r24_t79_escape.res",
+			"id": "r24_t79",
+			"observer_r": 24.0,
+			"observer_theta_degrees": 79.0
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r24_t79p5_disk.res",
+			"escape": "res://assetss/full_story/kerr/r24_t79p5_escape.res",
+			"id": "r24_t79p5",
+			"observer_r": 24.0,
+			"observer_theta_degrees": 79.5
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r24_t80_disk.res",
+			"escape": "res://assetss/full_story/kerr/r24_t80_escape.res",
+			"id": "r24_t80",
+			"observer_r": 24.0,
+			"observer_theta_degrees": 80.0
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r24_t80p5_disk.res",
+			"escape": "res://assetss/full_story/kerr/r24_t80p5_escape.res",
+			"id": "r24_t80p5",
+			"observer_r": 24.0,
+			"observer_theta_degrees": 80.5
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r24_t81_disk.res",
+			"escape": "res://assetss/full_story/kerr/r24_t81_escape.res",
+			"id": "r24_t81",
+			"observer_r": 24.0,
+			"observer_theta_degrees": 81.0
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r25_t79_disk.res",
+			"escape": "res://assetss/full_story/kerr/r25_t79_escape.res",
+			"id": "r25_t79",
+			"observer_r": 25.0,
+			"observer_theta_degrees": 79.0
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r25_t79p5_disk.res",
+			"escape": "res://assetss/full_story/kerr/r25_t79p5_escape.res",
+			"id": "r25_t79p5",
+			"observer_r": 25.0,
+			"observer_theta_degrees": 79.5
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r25_t80_disk.res",
+			"escape": "res://assetss/full_story/kerr/r25_t80_escape.res",
+			"id": "r25_t80",
+			"observer_r": 25.0,
+			"observer_theta_degrees": 80.0
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r25_t80p5_disk.res",
+			"escape": "res://assetss/full_story/kerr/r25_t80p5_escape.res",
+			"id": "r25_t80p5",
+			"observer_r": 25.0,
+			"observer_theta_degrees": 80.5
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r25_t81_disk.res",
+			"escape": "res://assetss/full_story/kerr/r25_t81_escape.res",
+			"id": "r25_t81",
+			"observer_r": 25.0,
+			"observer_theta_degrees": 81.0
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r32_t79_disk.res",
+			"escape": "res://assetss/full_story/kerr/r32_t79_escape.res",
+			"id": "r32_t79",
+			"observer_r": 32.0,
+			"observer_theta_degrees": 79.0
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r32_t79p5_disk.res",
+			"escape": "res://assetss/full_story/kerr/r32_t79p5_escape.res",
+			"id": "r32_t79p5",
+			"observer_r": 32.0,
+			"observer_theta_degrees": 79.5
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r32_t80_disk.res",
+			"escape": "res://assetss/full_story/kerr/r32_t80_escape.res",
+			"id": "r32_t80",
+			"observer_r": 32.0,
+			"observer_theta_degrees": 80.0
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r32_t80p5_disk.res",
+			"escape": "res://assetss/full_story/kerr/r32_t80p5_escape.res",
+			"id": "r32_t80p5",
+			"observer_r": 32.0,
+			"observer_theta_degrees": 80.5
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r32_t81_disk.res",
+			"escape": "res://assetss/full_story/kerr/r32_t81_escape.res",
+			"id": "r32_t81",
+			"observer_r": 32.0,
+			"observer_theta_degrees": 81.0
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r44_t79_disk.res",
+			"escape": "res://assetss/full_story/kerr/r44_t79_escape.res",
+			"id": "r44_t79",
+			"observer_r": 44.0,
+			"observer_theta_degrees": 79.0
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r44_t79p5_disk.res",
+			"escape": "res://assetss/full_story/kerr/r44_t79p5_escape.res",
+			"id": "r44_t79p5",
+			"observer_r": 44.0,
+			"observer_theta_degrees": 79.5
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r44_t80_disk.res",
+			"escape": "res://assetss/full_story/kerr/r44_t80_escape.res",
+			"id": "r44_t80",
+			"observer_r": 44.0,
+			"observer_theta_degrees": 80.0
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r44_t80p5_disk.res",
+			"escape": "res://assetss/full_story/kerr/r44_t80p5_escape.res",
+			"id": "r44_t80p5",
+			"observer_r": 44.0,
+			"observer_theta_degrees": 80.5
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r44_t81_disk.res",
+			"escape": "res://assetss/full_story/kerr/r44_t81_escape.res",
+			"id": "r44_t81",
+			"observer_r": 44.0,
+			"observer_theta_degrees": 81.0
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r60_t79_disk.res",
+			"escape": "res://assetss/full_story/kerr/r60_t79_escape.res",
+			"id": "r60_t79",
+			"observer_r": 60.0,
+			"observer_theta_degrees": 79.0
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r60_t79p5_disk.res",
+			"escape": "res://assetss/full_story/kerr/r60_t79p5_escape.res",
+			"id": "r60_t79p5",
+			"observer_r": 60.0,
+			"observer_theta_degrees": 79.5
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r60_t80_disk.res",
+			"escape": "res://assetss/full_story/kerr/r60_t80_escape.res",
+			"id": "r60_t80",
+			"observer_r": 60.0,
+			"observer_theta_degrees": 80.0
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r60_t80p5_disk.res",
+			"escape": "res://assetss/full_story/kerr/r60_t80p5_escape.res",
+			"id": "r60_t80p5",
+			"observer_r": 60.0,
+			"observer_theta_degrees": 80.5
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r60_t81_disk.res",
+			"escape": "res://assetss/full_story/kerr/r60_t81_escape.res",
+			"id": "r60_t81",
+			"observer_r": 60.0,
+			"observer_theta_degrees": 81.0
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r82_t79_disk.res",
+			"escape": "res://assetss/full_story/kerr/r82_t79_escape.res",
+			"id": "r82_t79",
+			"observer_r": 82.0,
+			"observer_theta_degrees": 79.0
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r82_t79p5_disk.res",
+			"escape": "res://assetss/full_story/kerr/r82_t79p5_escape.res",
+			"id": "r82_t79p5",
+			"observer_r": 82.0,
+			"observer_theta_degrees": 79.5
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r82_t80_disk.res",
+			"escape": "res://assetss/full_story/kerr/r82_t80_escape.res",
+			"id": "r82_t80",
+			"observer_r": 82.0,
+			"observer_theta_degrees": 80.0
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r82_t80p5_disk.res",
+			"escape": "res://assetss/full_story/kerr/r82_t80p5_escape.res",
+			"id": "r82_t80p5",
+			"observer_r": 82.0,
+			"observer_theta_degrees": 80.5
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r82_t81_disk.res",
+			"escape": "res://assetss/full_story/kerr/r82_t81_escape.res",
+			"id": "r82_t81",
+			"observer_r": 82.0,
+			"observer_theta_degrees": 81.0
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r112_t79_disk.res",
+			"escape": "res://assetss/full_story/kerr/r112_t79_escape.res",
+			"id": "r112_t79",
+			"observer_r": 112.0,
+			"observer_theta_degrees": 79.0
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r112_t79p5_disk.res",
+			"escape": "res://assetss/full_story/kerr/r112_t79p5_escape.res",
+			"id": "r112_t79p5",
+			"observer_r": 112.0,
+			"observer_theta_degrees": 79.5
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r112_t80_disk.res",
+			"escape": "res://assetss/full_story/kerr/r112_t80_escape.res",
+			"id": "r112_t80",
+			"observer_r": 112.0,
+			"observer_theta_degrees": 80.0
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r112_t80p5_disk.res",
+			"escape": "res://assetss/full_story/kerr/r112_t80p5_escape.res",
+			"id": "r112_t80p5",
+			"observer_r": 112.0,
+			"observer_theta_degrees": 80.5
+		},
+		{
+			"disk": "res://assetss/full_story/kerr/r112_t81_disk.res",
+			"escape": "res://assetss/full_story/kerr/r112_t81_escape.res",
+			"id": "r112_t81",
+			"observer_r": 112.0,
+			"observer_theta_degrees": 81.0
+		}
+	],
+	"face_size": 256,
+	"spin": 0.9,
+	"version": 1
+}

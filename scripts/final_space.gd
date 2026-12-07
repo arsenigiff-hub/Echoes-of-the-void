@@ -7,7 +7,9 @@ signal finished
 @export var title_seconds := 5.0
 @export var credit_seconds := 5.0
 @export var advance_while_unfocused := false
-const BH_ASSET := "res://assetss/full_story/celestial/canary_blackhole.glb"
+const KERR := preload("res://scripts/kerr_black_hole.gd")
+const MASS_WORLD := 12.0
+const HORIZON_SHARE := 60.0 / 165.0
 const DOCK := "res://assetss/blender/eva_shuttle_dock/eva_shuttle_dock.glb"
 const PHASES := ["foreign_route", "last_contact", "horizon", "finale"]
 var flow: Node
@@ -25,6 +27,7 @@ var _planet: Node3D
 var _ring: Node3D
 var _sun: Node3D
 var _black_hole: Node3D
+var _kerr: Node
 var _wreck: Node3D
 var _source_planet: Node3D
 var _source_ring: Node3D
@@ -165,34 +168,10 @@ func _build_hole() -> void:
 	_black_hole = Node3D.new()
 	_black_hole.name = "SagittariusA"
 	_view.add_child(_black_hole)
-	var imported := _load_model(BH_ASSET)
-	if imported:
-		imported.name = "CanaryGamesVortex"
-		_black_hole.add_child(imported)
-		imported.scale = Vector3.ONE * .025
-		var vortex := imported.find_child("Vortex_1",true,false)
-		for mesh in imported.find_children("*","MeshInstance3D",true,false):
-			var body := mesh as MeshInstance3D
-			body.visible = vortex != null and vortex.is_ancestor_of(body)
-			if body.visible:
-				body.material_override = _emissive(Color(.001,.001,.001))
-		var animation := imported.find_child("AnimationPlayer",true,false) as AnimationPlayer
-		if animation: animation.stop()
-	else:
-		push_error("FinalSpace: licensed Canary Games GLB is missing")
-	var disk := _disk("AccretionFlow",_annulus(37,76,144,12),.78)
-	disk.rotation_degrees.x = 64
-	_black_hole.add_child(disk)
-	var upper := _disk("LensedFarSide",_annulus(33.8,49,96,7,0,PI),.64)
-	upper.position.z = .6
-	_black_hole.add_child(upper)
-	var lower := _disk("LensedLowerEcho",_annulus(33.8,41,64,5,PI,PI),.23)
-	lower.position.z = .8
-	_black_hole.add_child(lower)
-	var rim := _disk("PhotonOrbit",_annulus(33.0,35.6),.54)
-	rim.position.z = 1.0
-	_black_hole.add_child(rim)
-	_black_hole.hide()
+	_kerr = KERR.new()
+	_kerr.name = "KerrOptics"
+	_kerr.configure(ship,player)
+	add_child(_kerr)
 
 func _build_wreck() -> void:
 	_wreck = _load_model(DOCK)
@@ -269,6 +248,7 @@ func _apply_view() -> void:
 			_ring.rotation_degrees = Vector3(71,12,-18)
 		_sun.show()
 		_black_hole.hide()
+		_kerr.set_active(false)
 		if _wreck: _wreck.show()
 	else:
 		_sun.hide()
@@ -279,9 +259,12 @@ func _apply_view() -> void:
 		if _ring: _ring.hide()
 		if _wreck: _wreck.visible = phase == "last_contact"
 		_black_hole.visible = phase in ["horizon","finale"]
-		var growth: float = progress * .65 if phase == "horizon" else lerpf(.65,1.0,clampf(elapsed / maxf(finale_seconds,.01),0,1))
-		_black_hole.position = Vector3(lerpf(8,0,growth),lerpf(3,1.6,growth),lerpf(-980,-300,growth))
-		_black_hole.scale = Vector3.ONE * lerpf(.55,2.1,growth)
+		var growth: float = progress * HORIZON_SHARE if phase == "horizon" else lerpf(HORIZON_SHARE,1.0,clampf(elapsed / maxf(finale_seconds,.01),0,1))
+		var radius := exp(lerpf(log(80.0),log(25.0),growth))
+		_black_hole.position = Vector3(0,1.6,2.35-MASS_WORLD*radius)
+		_black_hole.scale = Vector3.ONE
+		_kerr.sync(_black_hole.global_position,MASS_WORLD,space_age)
+		_kerr.set_active(phase in ["horizon","finale"])
 	if _planet: _planet.rotation.y = space_age * .006
 	if _wreck: _wreck.rotation.z = -.54 + sin(space_age*.004)*.04
 
@@ -334,7 +317,7 @@ func _process(delta: float) -> void:
 			player.set("is_interacting",true)
 			player.set("velocity",Vector3.ZERO)
 	if elapsed >= duration + maxf(title_seconds,.01):
-		_title.text = "Black hole asset: Canary Games\n#24 Dizzying space travel – Inktober2019 · CC BY"
+		_title.text = "Gravitational lensing: Kerr spacetime\nReference: James et al. (2015)"
 		_title.add_theme_font_size_override("font_size",18)
 		_title.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 		_title.offset_bottom = -70
@@ -369,7 +352,7 @@ func _emit_finished() -> void:
 	finished.emit()
 
 func get_state() -> Dictionary:
-	return {"version":1,"phase":phase,"progress":progress,"elapsed":elapsed,"space_age":space_age,"active":active,"complete":complete}
+	return {"version":2,"phase":phase,"progress":progress,"elapsed":elapsed,"space_age":space_age,"active":active,"complete":complete,"kerr":_kerr.get_state() if _kerr else {}}
 
 func restore_state(state: Dictionary) -> void:
 	if state.is_empty() or str(state.get("phase","")) not in PHASES:
@@ -381,6 +364,7 @@ func restore_state(state: Dictionary) -> void:
 	_emitted = false
 	active = bool(state.get("active",false))
 	set_phase(str(state.get("phase")),float(state.get("progress",0)))
+	if _kerr: _kerr.restore_state(state.get("kerr",{}))
 	if active: _capture_shutdown_state()
 	if complete: _emit_finished.call_deferred()
 
@@ -402,6 +386,7 @@ func _restore_shutdown() -> void:
 	_shutdown = false
 
 func _deactivate() -> void:
+	if _kerr: _kerr.set_active(false)
 	_restore_shutdown()
 	if _owns_control_lock:
 		if is_instance_valid(flow): flow.set("cinematic",false)
@@ -427,4 +412,5 @@ func _deactivate() -> void:
 	_source_visibility.clear()
 
 func _exit_tree() -> void:
+	if _kerr: _kerr.set_active(false)
 	_restore_shutdown()

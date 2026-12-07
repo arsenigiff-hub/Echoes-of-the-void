@@ -1,0 +1,195 @@
+{
+  "scope": "Interpolation/sampling error of runtime transfer mapping, additional to numerical geodesic validation. Finite atlas pixels and caustics are included; not DNGR ray bundles.",
+  "cases": [
+    {
+      "r": 28.0,
+      "theta": 79.8,
+      "rays": 160,
+      "all_invalid_weight_samples": 0,
+      "reference_invalid": 0,
+      "classification_mismatch": 7,
+      "stable_mismatch": 0,
+      "escaped_angular_error_deg_p50_p95_max": [
+        0.39205826174762576,
+        0.5177498585037453,
+        0.5649147585231065
+      ],
+      "stable_disk_position_error_M_p50_p95_max": [
+        0.027025248928967245,
+        0.10801611592690384,
+        8.737076025640375
+      ]
+    },
+    {
+      "r": 28.0,
+      "theta": 80.2,
+      "rays": 160,
+      "all_invalid_weight_samples": 0,
+      "reference_invalid": 0,
+      "classification_mismatch": 1,
+      "stable_mismatch": 0,
+      "escaped_angular_error_deg_p50_p95_max": [
+        0.4081774499842785,
+        0.5248162211170082,
+        0.5631648132945711
+      ],
+      "stable_disk_position_error_M_p50_p95_max": [
+        0.03384481535822732,
+        8.136595926104741,
+        10.989345228146759
+      ]
+    },
+    {
+      "r": 37.0,
+      "theta": 79.8,
+      "rays": 160,
+      "all_invalid_weight_samples": 0,
+      "reference_invalid": 0,
+      "classification_mismatch": 3,
+      "stable_mismatch": 0,
+      "escaped_angular_error_deg_p50_p95_max": [
+        0.47220488253618337,
+        0.5883181146689492,
+        0.6279144340368413
+      ],
+      "stable_disk_position_error_M_p50_p95_max": [
+        0.04536275084356073,
+        1.0430806992922363,
+        6.593547308610607
+      ]
+    },
+    {
+      "r": 37.0,
+      "theta": 80.2,
+      "rays": 160,
+      "all_invalid_weight_samples": 0,
+      "reference_invalid": 0,
+      "classification_mismatch": 1,
+      "stable_mismatch": 0,
+      "escaped_angular_error_deg_p50_p95_max": [
+        0.446217516805321,
+        0.5949010442676731,
+        0.6311861011897877
+      ],
+      "stable_disk_position_error_M_p50_p95_max": [
+        0.0434184092190006,
+        7.515774445731509,
+        12.550249507596497
+      ]
+    },
+    {
+      "r": 51.0,
+      "theta": 79.8,
+      "rays": 160,
+      "all_invalid_weight_samples": 0,
+      "reference_invalid": 0,
+      "classification_mismatch": 2,
+      "stable_mismatch": 0,
+      "escaped_angular_error_deg_p50_p95_max": [
+        0.32306201602199247,
+        0.4117627220617198,
+        117.04307789863013
+      ],
+      "stable_disk_position_error_M_p50_p95_max": [
+        0.040487165218362174,
+        0.9132923278497888,
+        6.653044524276777
+      ]
+    },
+    {
+      "r": 51.0,
+      "theta": 80.2,
+      "rays": 160,
+      "all_invalid_weight_samples": 0,
+      "reference_invalid": 0,
+      "classification_mismatch": 3,
+      "stable_mismatch": 0,
+      "escaped_angular_error_deg_p50_p95_max": [
+        0.30762181839448793,
+        0.3949088156789972,
+        0.444785857876511
+      ],
+      "stable_disk_position_error_M_p50_p95_max": [
+        0.04960895182144188,
+        0.8562520534253258,
+        7.8582642331918064
+      ]
+    },
+    {
+      "r": 70.0,
+      "theta": 79.8,
+      "rays": 160,
+      "all_invalid_weight_samples": 0,
+      "reference_invalid": 0,
+      "classification_mismatch": 3,
+      "stable_mismatch": 0,
+      "escaped_angular_error_deg_p50_p95_max": [
+        0.21624707844074936,
+        0.2802324025454401,
+        0.30418108278445494
+      ],
+      "stable_disk_position_error_M_p50_p95_max": [
+        0.042466599029700146,
+        0.9508853422410875,
+        9.113024098734963
+      ]
+    },
+    {
+      "r": 70.0,
+      "theta": 80.2,
+      "rays": 160,
+      "all_invalid_weight_samples": 0,
+      "reference_invalid": 0,
+      "classification_mismatch": 2,
+      "stable_mismatch": 0,
+      "escaped_angular_error_deg_p50_p95_max": [
+        0.22212521391361145,
+        0.2802166946373178,
+        0.29527502361372504
+      ],
+      "stable_disk_position_error_M_p50_p95_max": [
+        0.04689391818140569,
+        0.8496674438418711,
+        2.761805376197199
+      ]
+    },
+    {
+      "r": 95.0,
+      "theta": 79.8,
+      "rays": 160,
+      "all_invalid_weight_samples": 0,
+      "reference_invalid": 0,
+      "classification_mismatch": 0,
+      "stable_mismatch": 0,
+      "escaped_angular_error_deg_p50_p95_max": [
+        0.16828944390206,
+        0.2101883658992419,
+        0.22966701684811355
+      ],
+      "stable_disk_position_error_M_p50_p95_max": [
+        0.05060408209581285,
+        0.9122147489289041,
+        12.817358375885886
+      ]
+    },
+    {
+      "r": 95.0,
+      "theta": 80.2,
+      "rays": 160,
+      "all_invalid_weight_samples": 0,
+      "reference_invalid": 0,
+      "classification_mismatch": 1,
+      "stable_mismatch": 0,
+      "escaped_angular_error_deg_p50_p95_max": [
+        0.16011304891238054,
+        0.20257284215041546,
+        0.21654395972807192
+      ],
+      "stable_disk_position_error_M_p50_p95_max": [
+        0.050572804389843684,
+        0.21890021153675432,
+        8.464188217164171
+      ]
+    }
+  ]
+}
