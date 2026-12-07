@@ -1,12 +1,35 @@
 extends "res://scripts/interaction_arm.gd"
 ## Antenna-only elbow hinge; pronation is carried by the forearm, not a sideways elbow bend.
+var _service_poses: Dictionary = {}
+
+func _grasp_pose(kind: String, closure: float) -> Dictionary:
+	if kind not in ["cover", "connector"]: return super._grasp_pose(kind,closure)
+	if _service_poses.is_empty():
+		_service_poses = JSON.parse_string(FileAccess.get_file_as_string("res://data/antenna_hand_poses.json"))
+	set_gesture(0.0)
+	var data: Dictionary = _service_poses[kind]
+	for key: String in data.rotations:
+		var index := skeleton.find_bone(key)
+		var values: Array = data.rotations[key]
+		var target := skeleton.get_bone_rest(index).basis.get_rotation_quaternion() * Quaternion(values[0],values[1],values[2],values[3])
+		skeleton.set_bone_pose_rotation(index,skeleton.get_bone_pose_rotation(index).slerp(target,closure))
+	grip_pose = kind
+	return data
+
+func grip_frame_world() -> Transform3D:
+	if not _service_poses.has(grip_pose): return super.grip_frame_world()
+	skeleton.force_update_all_bone_transforms()
+	return skeleton.global_transform*skeleton.get_bone_global_pose(limb_bones[2])*limb_rest[2].affine_inverse()*Transform3D(Basis.IDENTITY,_contact_local)
+
 func _solve(camera: Camera3D) -> void:
-	if str(get_parent().get("_action")) != "crank":
+	if str(get_parent().get("_action")) not in ["crank","cover","connector"]:
 		super._solve(camera)
 		return
 	var side := -1.0 if _side == "left" else 1.0
-	var back := camera.global_basis.z.slide(Vector3.UP).normalized()
-	var shoulder := camera.global_position + camera.global_basis.x * (0.20 * side) - Vector3.UP * 0.25 + back * 0.03
+	var service := str(get_parent().get("_action")) in ["cover","connector"]
+	var torso_up := camera.global_basis.y if service else Vector3.UP
+	var back := camera.global_basis.z if service else camera.global_basis.z.slide(Vector3.UP).normalized()
+	var shoulder := camera.global_position + camera.global_basis.x * (0.20 * side) - torso_up * 0.25 + back * 0.03
 	var start := skeleton.to_local(shoulder)
 	var wrist := limb_rest[2].origin
 	var distance := start.distance_to(wrist)

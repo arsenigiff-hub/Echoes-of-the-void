@@ -5,7 +5,7 @@ param(
 
 # Permanent headless tests for the slimmed-down game (menu, intro, new shuttle).
 # The old ship's tests live in D:\Echoes-of-the-void-main_old_ship\tests.
-$tests = @("test_shuttle_blockout.gd", "test_game_flow.gd", "test_shuttle_eva.gd", "test_eva_nightmare.gd", "test_earth_intro.gd", "test_solar_repair.gd", "test_first_signal.gd", "test_audio_scenes.gd", "test_oxygen_hand_clearance.gd", "test_antenna_repair.gd", "test_drive_recovery.gd", "test_final_space.gd", "test_full_game_records.gd", "test_full_story.gd")
+$tests = @("test_shuttle_blockout.gd", "test_game_flow.gd", "test_shuttle_eva.gd", "test_eva_nightmare.gd", "test_earth_intro.gd", "test_solar_repair.gd", "test_first_signal.gd", "test_audio_scenes.gd", "test_oxygen_hand_clearance.gd", "test_antenna_repair.gd", "test_antenna_hand_clearance.gd", "test_drive_recovery.gd", "test_final_space.gd", "test_full_game_records.gd", "test_full_story.gd")
 
 $failed = @()
 foreach ($test in $tests) {

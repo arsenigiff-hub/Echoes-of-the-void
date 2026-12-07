@@ -7,8 +7,7 @@ const GRIP := 1 << 6
 const EXTERIOR := 1 << 14
 # Fixed anatomical approaches fitted offline against the original arm skeleton.
 # Vector components are camera distance along contact normal, height, side.
-const HAND_VIEW := {"cover":Vector3(0.40,0.10,0.20),"connector":Vector3(0.30,0.25,0.0),"crank":Vector3(0.40,0.25,0.25)}
-const CONTACT_ROLL := {"cover":90.0,"connector":45.0,"crank":-75.0}
+const HAND_VIEW := {"crank":Vector3(0.40,0.25,0.25)}
 @export_file("*.glb") var model_path := "res://assetss/blender/antenna_repair/antenna_hybrid.glb"
 @export_file("*.gd") var control_script_path := "res://scripts/antenna_repair_control.gd"
 var flow: Node
@@ -31,6 +30,9 @@ var locked := false
 var cinematic_speed := 1.0
 var pivots := {}
 var contacts := {}
+var _cover_handle: MeshInstance3D
+var _cover_surface: TriangleMesh
+var _connector_collar: MeshInstance3D
 var controls := {}
 var collisions: Array[StaticBody3D] = []
 var _rest := {}
@@ -83,6 +85,12 @@ func _ready() -> void:
 		contacts[key] = contact
 		_rest[key] = pivot.transform
 		_goal[key] = (pivot.get_parent() as Node3D).global_transform.affine_inverse() * pose.global_transform
+	_cover_handle = model.find_child("B lower cover grip*",true,false) as MeshInstance3D
+	_connector_collar = model.find_child("B plug locking collar*",true,false) as MeshInstance3D
+	if _cover_handle == null or _connector_collar == null:
+		push_error("Authored antenna service grip geometry is missing")
+		return
+	_cover_surface = _cover_handle.mesh.generate_triangle_mesh()
 	var control_script := load(control_script_path) as Script
 	if control_script == null: return
 	for visual: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
@@ -204,6 +212,15 @@ func _stop_eva_pending() -> void:
 	eva.set("_pull", Vector3.ZERO)
 
 func _view_at_contact() -> Transform3D:
+	if _action in ["cover", "connector"]:
+		# Inspect the whole service box from its front. The lid's rotating normal
+		# must not carry the camera around the hinge or into the connector well.
+		var lift := smoothstep(0.0,1.0,cover) if _action == "cover" else 0.0
+		var depth := 0.70
+		if _action == "cover": depth = model.to_local(_cover_handle.to_global(_cover_handle.get_aabb().get_center())).z+lerpf(0.48,0.33,lift)
+		var eye := model.to_global(Vector3(0.0, lerpf(0.50,1.16,lift), depth))
+		var target := model.to_global(Vector3(0.0, lerpf(0.32,0.80,lift), 0.42))
+		return Transform3D(Basis.looking_at((target-eye).normalized(), model.global_basis.y.normalized()), eye)
 	var anchor: Node3D = contacts[_action]
 	var normal := anchor.global_basis.z.normalized()
 	var view: Vector3 = HAND_VIEW.get(_action,Vector3(0.45,0.12,0.0))
@@ -228,12 +245,23 @@ func _update_hand() -> void:
 		var grip := Transform3D(Basis(frame.basis.y, frame.basis.z, frame.basis.x) * Basis(Vector3.RIGHT, deg_to_rad(-45)), frame.origin - frame.basis.z * (0.0355 * 0.013 / 0.034))
 		hand.place_grip(grip, "bar", _hand_amount, player.camera)
 	elif _action == "cover":
-		frame.basis = frame.basis * Basis(Vector3.BACK, deg_to_rad(float(CONTACT_ROLL[_action])))
-		hand.place_palm(frame, _hand_amount, player.camera)
+		# Grip the yellow handle, rather than putting it through an open palm.
+		var center := _cover_handle.to_global(_cover_handle.get_aabb().get_center())+model.global_basis.x*0.075
+		# As the lid rises, roll onto its outer face, keeping the knuckles above it.
+		var orientation := model.global_basis.orthonormalized()*Basis(Vector3.RIGHT,deg_to_rad(-65.0*cover))*Basis(Vector3.BACK,-PI/2)
+		var normal := orientation.z.normalized()
+		var hit := _cover_surface.intersect_segment(_cover_handle.to_local(center+normal*0.10),_cover_handle.to_local(center-normal*0.10))
+		var contact := _cover_handle.to_global(hit.position)+normal*0.009 if not hit.is_empty() else center+normal*0.04
+		var grasp := Transform3D(orientation,contact)
+		hand.place_grip(grasp, "cover", _hand_amount, player.camera)
+		# Keep the approaching fingers on the camera side of the open lid.
+		hand.global_position += model.global_basis.z*sin(PI*_hand_amount)*0.10
+		hand.call("_solve",player.camera)
 	elif _action == "lock": hand.place_press(frame.origin, frame.basis.z, _hand_amount, player.camera)
 	else:
-		var grip := Transform3D(Basis(frame.basis.x, frame.basis.z, -frame.basis.y) * Basis(Vector3.BACK, deg_to_rad(float(CONTACT_ROLL[_action]))), frame.origin)
-		hand.place_grip(grip, "bar", _hand_amount, player.camera)
+		# Connector axis is its outward normal, not the thin crank's bar axis.
+		var grip := Transform3D(model.global_basis.orthonormalized()*Basis(Vector3.BACK,PI),_connector_collar.to_global(_connector_collar.get_aabb().get_center()))
+		hand.place_grip(grip, "connector", _hand_amount, player.camera)
 
 func turn_crank(pixels: float) -> void:
 	if not focused or _phase != "crank" or not _available(): return
