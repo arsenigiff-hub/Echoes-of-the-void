@@ -5,6 +5,7 @@ var repair
 var player: Player
 var eva
 var failures: Array[String] = []
+var cable_samples := 0
 func _initialize() -> void:
 	run.call_deferred()
 func check(ok: bool, message: String) -> void:
@@ -25,6 +26,43 @@ func meshes_cross(a: MeshInstance3D, b: MeshInstance3D) -> bool:
 			if start.distance_squared_to(end) > 0.00000001 and not target.intersect_segment(start, end).is_empty():
 				return true
 	return false
+
+func check_cable_connections() -> void:
+	var end: Node3D=repair.get("_cable_end")
+	var cable: MeshInstance3D=end.get("cable")
+	var boot: MeshInstance3D=end.get("boot")
+	var vertices: PackedVector3Array=cable.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var boot_vertices: PackedVector3Array=boot.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var start:=Vector3.ZERO
+	var finish:=Vector3.ZERO
+	var mouth:=Vector3.ZERO
+	for i in 12:
+		start+=cable.to_global(vertices[i])/12.0
+		finish+=cable.to_global(vertices[vertices.size()-12+i])/12.0
+		mouth+=boot.to_global(boot_vertices[boot_vertices.size()-12+i])/12.0
+	check(finish.distance_to(mouth)<.006,"A2 wire separates from the plug's cable gland")
+	var previous: MeshInstance3D=repair._part(repair.route,"CableSegment2").find_children("*","MeshInstance3D",true,false)[0]
+	var previous_ring:=PackedVector3Array()
+	var minimum_x:=INF
+	for point in previous.mesh.get_faces():
+		minimum_x=minf(minimum_x,repair.remote.to_local(previous.to_global(point)).x)
+	for point in previous.mesh.get_faces():
+		var world:=previous.to_global(point)
+		if repair.remote.to_local(world).x<minimum_x+.004 and not previous_ring.has(world):previous_ring.append(world)
+	var previous_center:=Vector3.ZERO
+	for point in previous_ring:previous_center+=point/previous_ring.size()
+	check(start.distance_to(previous_center)<.006,"A2 last span separates from the fixed harness")
+	var body: MeshInstance3D=repair.remote_plug.find_children("*Art","MeshInstance3D",true,false)[0]
+	check(meshes_cross(boot,body),"A2 strain relief is not seated in the connector body")
+	var cabinet: MeshInstance3D=repair.remote.find_child("remote_box*Art",true,false)
+	check(not meshes_cross(cable,cabinet),"A2 harness cuts through the cabinet")
+	var collision: CollisionShape3D=cable.find_children("*","CollisionShape3D",true,false)[0]
+	check((collision.shape as ConcavePolygonShape3D).get_faces()==cable.mesh.get_faces(),"A2 collision lags behind its visible cable")
+	for mesh in [cable,boot]:
+		var faces: PackedVector3Array=mesh.mesh.get_faces()
+		for i in range(0,faces.size(),3):
+			check(faces[i].is_finite() and (faces[i+1]-faces[i]).cross(faces[i+2]-faces[i]).length_squared()>1e-14,"A2 cable has invalid or degenerate geometry")
+	cable_samples+=1
 
 func check_moving_clearances() -> void:
 	var blade_mesh: MeshInstance3D = repair.blade.find_children("*", "MeshInstance3D", true, false)[0]
@@ -76,6 +114,7 @@ func run() -> void:
 	player = ship.get_node("Player")
 	eva = ship.get_node("ShuttleEVA")
 	check_moving_clearances()
+	check_cable_connections()
 	ship.set_powered(true)
 	ship._set_eva_audio(true)
 	eva.phase = eva.Phase.OUTSIDE
@@ -124,6 +163,9 @@ func run() -> void:
 	check(not repair.remote_connected, "incompatible connector accepted A2")
 	await press("portA2")
 	check(repair.remote_connected, "A2 line did not close")
+	for i in 12:
+		check_cable_connections()
+		await frames(1)
 	await press("crank")
 	check(not repair.focused, "jammed drive can rotate")
 	await press("jam")
@@ -186,6 +228,7 @@ func run() -> void:
 	check(repair.beacon.light_energy > 0, "hatch beacon did not return after restart")
 	for issue in failures: print("FAIL: ", issue)
 	print("SOLAR_REPAIR ", "OK" if failures.is_empty() else "FAIL", " failures=", failures.size())
+	print("A2_CABLE_SAMPLES ",cable_samples)
 	ship.queue_free()
 	await process_frame
 	await process_frame

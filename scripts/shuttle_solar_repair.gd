@@ -4,6 +4,7 @@ signal repaired
 const CONTROL := preload("res://scripts/solar_repair_control.gd")
 const EVA := preload("res://scripts/shuttle_eva.gd")
 const ASSETS := "res://assetss/blender/solar_repair/"
+const CABLE_END := preload("res://scripts/solar_cable_end.gd")
 const GRIP := 1 << 6
 const EXTERIOR := 1 << 14
 const PICK := 1 << 8
@@ -22,6 +23,9 @@ var spare: Node3D
 var remote_plug: Node3D
 var spare_rest := Vector3.ZERO
 var remote_rest := Vector3.ZERO
+var _cable_anchor := Vector3.ZERO
+var _cable_end: Node3D
+var _plug_tween: Tween
 var controls := {}
 var collisions: Array[CollisionObject3D] = []
 var diagnosed := false
@@ -93,6 +97,11 @@ func _ready() -> void:
 	remote_plug = _part(remote, "RemotePlug")
 	spare_rest = spare.position
 	remote_rest = remote_plug.position
+	_cable_end=CABLE_END.new()
+	_cable_end.name="ReserveCableEnd"
+	remote.add_child(_cable_end)
+	var span: MeshInstance3D=_part(route,"CableSegment3").find_children("*","MeshInstance3D",true,false)[0]
+	_cable_end.configure(span,remote_plug,_cable_anchor)
 	# The moving leaves carry physical collision throughout their motion.
 	for pivot in [cover, blade]:
 		var body := AnimatableBody3D.new()
@@ -261,6 +270,9 @@ func _fit_route() -> void:
 		var point := route.to_global(Vector3(-0.9 * i, 0.61, 0.135))
 		point.x += _route_offset(point.z, samples)
 		_add_hull_mount(route, point)
+	var last_support:=route.to_global(Vector3(-2.7,.61,.25))
+	last_support.x+=_route_offset(last_support.z,samples)
+	_cable_anchor=remote.to_local(last_support)
 
 func _route_offset(z: float, samples: PackedFloat32Array) -> float:
 	var index := clampf((station.position.z - z) / 3.6, 0.0, 1.0) * (samples.size() - 1)
@@ -647,7 +659,12 @@ func _sync_art(animated := false) -> void:
 	spare.position = Vector3(-0.19, 0.49, 0.22) if source_connected else spare_rest
 	_part(station, "SpareCoil").visible = not source_connected
 	_part(route, "SourceTail").visible = source_connected
-	remote_plug.position = remote_rest if remote_connected else remote_rest + Vector3(0, -0.15, 0.15)
+	if _plug_tween and _plug_tween.is_valid():_plug_tween.kill()
+	var plug_target:=remote_rest if remote_connected else remote_rest+Vector3(0,-.15,.15)
+	if animated and not remote_plug.position.is_equal_approx(plug_target):
+		_plug_tween=create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_plug_tween.tween_method(_move_remote_plug,remote_plug.position,plug_target,.3)
+	else:_move_remote_plug(plug_target)
 	for i in 3:
 		_part(route, "CableClip%d" % i).rotation.x = 0.0 if clips[i] else deg_to_rad(-65)
 	_part(drive, "JammedBracket").visible = not jam_released
@@ -660,6 +677,10 @@ func _sync_art(animated := false) -> void:
 	controls["burnt"].collision_layer = 0 if dead_removed or not _solid_enabled else 1 | GRIP | PICK
 	controls["source"].set("prompt", "[E] Резерв A2 подключён" if source_connected else "[E] Подключить резервный кабель A2")
 	for key in controls: controls[key].set("prompt", control_hint(key))
+
+func _move_remote_plug(position: Vector3) -> void:
+	remote_plug.position=position
+	_cable_end.rebuild()
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(eva): return
