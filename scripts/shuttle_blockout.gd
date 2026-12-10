@@ -267,6 +267,7 @@ func _process(delta: float) -> void:
 		_environment.sky_rotation.y += delta * 0.004
 	if _planet != null:
 		_planet.rotation.y += delta * 0.01
+	_sync_power_hud()
 	_update_prompt(delta)
 	_update_audio(delta)
 	_animate_oxygen(delta)
@@ -1254,10 +1255,7 @@ func _on_breaker_focus_changed() -> void:
 	var focused := _breaker_wiring.is_focused()
 	if focused:
 		_hud_message.text = ""
-	# The PSX effect stays present, but the tiny stamped symbols must read.
-	_psx_material.set_shader_parameter("pixel_size", 2.0 if focused else 4.0)
-	_psx_material.set_shader_parameter("dither", 0.45 if focused else 0.8)
-	_psx_material.set_shader_parameter("grain", 0.023 if focused else 0.035)
+	# Stamped symbols use projected local masks; focusing keeps the frame's filter.
 	_sync_power_hud()
 
 
@@ -1317,18 +1315,17 @@ func _set_reactor_dial(needle: float, band: float) -> void:
 
 
 func _sync_power_hud() -> void:
-	_hud_objective.visible = not powered and _reactor_operator == null and not _breaker_wiring.is_focused()
+	var story := get_node_or_null("StoryProgression")
+	var in_focus := _player != null and bool(_player.get("is_interacting"))
+	var in_cinematic := story != null and bool(story.get("cinematic"))
+	_hud_objective.visible = not powered and _reactor_operator == null and not _breaker_wiring.is_focused() and not in_focus and not in_cinematic
 	if _reactor_ready:
 		_hud_objective.text = "Подайте питание на щите"
 	elif _power_task_seen:
 		_hud_objective.text = "Запустите реактор"
-	if powered:
-		var story := get_node_or_null("StoryProgression")
-		if story != null:
-			var late: Node = story.get("late_story")
-			if int(story.get("stage")) == 6 or (late != null and bool(late.get("active"))):
-				_hud_objective.text = story.call("objective_text")
-				_hud_objective.visible = not _hud_objective.text.is_empty()
+	if powered and story != null:
+		_hud_objective.text = story.call("objective_text")
+		_hud_objective.visible = not _hud_objective.text.is_empty() and not in_focus and not in_cinematic
 	var breaker := get_node_or_null("BreakerPanel")
 	if breaker != null:
 		var prompt := "[E] Щит автоматов"
@@ -1781,3 +1778,7 @@ func _build_postfx() -> void:
 	rect.material = _psx_material
 	layer.add_child(rect)
 	add_child(layer)
+	var readability := preload("res://scripts/readability_mask.gd").new()
+	readability.name = "ReadabilityMask"
+	readability.configure(self,get_node("Player"),_psx_material)
+	add_child(readability)

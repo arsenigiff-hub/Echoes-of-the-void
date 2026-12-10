@@ -10,6 +10,8 @@ const OXYGEN := preload("res://scripts/shuttle_oxygen_repair.gd")
 const SLEEP := preload("res://scripts/shuttle_sleep.gd")
 @export_file("*.json") var delayed_course_data_path := "res://data/delayed_course.json"
 var _chapter_data: Dictionary = {}
+const NAV_BUFFER := preload("res://scripts/shuttle_nav_buffer.gd")
+var nav_buffer = NAV_BUFFER.new()
 var late_story: Node
 const LATE_SCRIPT_PATH := "res://scripts/shuttle_late_story.gd"
 var _antenna: Node3D
@@ -45,7 +47,6 @@ var _radio_ping: AudioStreamPlayer3D
 var _camera_saved := Transform3D.IDENTITY
 var _camera_tween: Tween
 var _saved_fov := 75.0
-var _fine_restore := {}
 var _last_save := 0.0
 var _signal_announced := false
 var _completion_recorded := false
@@ -89,6 +90,7 @@ func _ready() -> void:
 	ui.name = "WorldInstruments"
 	ui.configure(ship, player)
 	add_child(ui)
+	nav_buffer.configure(self)
 	oxygen_system = OXYGEN.new()
 	oxygen_system.name = "OxygenRepair"
 	oxygen_system.configure(self, ship, player)
@@ -233,6 +235,12 @@ func objective_text() -> String:
 		Stage.OXYGEN: return "КИСЛОРОД · Продуйте штатный фильтр в реакторном отсеке"
 		Stage.COMPLETE: return "КИСЛОРОД В НОРМЕ · Цикл восстановлен"
 		Stage.NAV_CHECK: return "ПРОВЕРЬТЕ НАВИГАЦИЮ В ПИЛОТСКОЙ"
+		Stage.LINK_REPAIR:
+			if not player.eva_mode: return "АНТЕННА · Выйдите через шлюз к левому борту"
+			return str(_antenna.call("next_task")) if is_instance_valid(_antenna) else "АНТЕННА · Проверьте узел связи на левом борту"
+		Stage.DELAYED_SIGNAL: return "СВЯЗЬ ВОССТАНОВЛЕНА · Примите новый пакет на радио в отсеке экипажа"
+		Stage.DELAYED_COORDINATES: return "КУРС · Расшифруйте пакет и введите X / Y / Z в пилотской · Tab — запись"
+		Stage.DELAYED_COURSE_SET: return "КУРС ПРИНЯТ · Лягте в капсулу в камбузе"
 	return ""
 
 func _input(event: InputEvent) -> void:
@@ -519,7 +527,6 @@ func enter_focus(station: String) -> void:
 	prompt.add_theme_font_size_override("font_size", 19)
 	ship.get("_hud_message").hide()
 	ship.get("_flashlight_hint").hide()
-	if station not in ["radio", "nav"]: _fine_view(true)
 	ui.show_mode(mode, packet_received, UI.encode(COORDINATES), frequency)
 	if station == "nav":
 		player.camera.fov = 80.0
@@ -528,7 +535,6 @@ func enter_focus(station: String) -> void:
 	var eye := target + Vector3(-0.38, 0.20, 0) if station == "radio" else Vector3(-0.78, 1.40, 1.05)
 	# Read-only late diagnostics centre the native CRT; normal course entry keeps its original view.
 	if station == "nav" and _late_active() and int(late_story.get("stage")) != 3:
-		_fine_view(true)
 		player.camera.fov = 68.0
 		target = Vector3(-0.99, 1.24, 0.78)
 	if station in ["card", "record"]:
@@ -553,6 +559,7 @@ func enter_focus(station: String) -> void:
 		_dial_sound_cooldown = 0
 
 func exit_focus(immediate := false) -> void:
+	nav_buffer.close()
 	if mode.is_empty(): return
 	if _camera_tween and _camera_tween.is_valid(): _camera_tween.kill()
 	if _note_camera_tween and _note_camera_tween.is_valid(): _note_camera_tween.kill()
@@ -586,20 +593,7 @@ func exit_focus(immediate := false) -> void:
 	prompt.offset_bottom = 80
 	prompt.add_theme_font_size_override("font_size", 22)
 	ship.get("_hud_message").show()
-	_fine_view(false)
 	if not immediate: save_checkpoint()
-
-func _fine_view(active: bool) -> void:
-	var material := ship.get("_psx_material") as ShaderMaterial
-	if material == null: return
-	if active:
-		for key in ["pixel_size", "dither", "grain"]: _fine_restore[key] = material.get_shader_parameter(key)
-		material.set_shader_parameter("pixel_size", 1.0)
-		material.set_shader_parameter("dither", 0.20)
-		material.set_shader_parameter("grain", 0.004)
-	else:
-		for key in _fine_restore: material.set_shader_parameter(key, _fine_restore[key])
-		_fine_restore.clear()
 
 func toggle_journal() -> void:
 	if cinematic or player.eva_mode: return
@@ -625,7 +619,7 @@ func _woke_up() -> void:
 func _oxygen_expired() -> void:
 	exit_focus(true)
 	var checkpoint := get_state()
-	checkpoint["oxygen"] = {"failed":true, "remaining":OXYGEN.RESERVE_SECONDS, "isolated":false, "door_closed":false, "purged":false, "complete":false}
+	checkpoint["oxygen"] = {"failed":true, "remaining":oxygen_system.reserve_seconds, "isolated":false, "door_closed":false, "purged":false, "complete":false}
 	_store_checkpoint(checkpoint)
 	sleep_sequence.begin(true)
 
@@ -661,6 +655,7 @@ func get_state() -> Dictionary:
 
 	if is_instance_valid(_antenna): _antenna_snapshot = _antenna.call("get_state").duplicate(true)
 	if is_instance_valid(late_story): snapshot["late_story"] = late_story.call("get_state")
+	snapshot["nav_buffer"] = nav_buffer.get_state()
 	snapshot["delayed_course"] = {"version":1, "navigation_checked":_navigation_checked, "antenna":_antenna_snapshot.duplicate(true)}
 	return snapshot
 
@@ -670,6 +665,7 @@ func restore_state(state: Dictionary) -> void:
 	_restoring = true
 	if is_instance_valid(late_story): late_story.set("active", false)
 	exit_focus(true)
+	nav_buffer.restore_state(state.get("nav_buffer",{}))
 	_receiving = false
 	_morse.stop()
 	_noise.stop()
@@ -772,9 +768,10 @@ func _apply_erase() -> void:
 	ui.set_nav_values(entered, entry_axis)
 
 func queue_station_key(key: String) -> void:
-	if _late_active():
-		if mode != "nav" or not bool(late_story.call("allows_key",key)): return
-	elif mode != "nav" or course_set or stage not in [Stage.COORDINATES, Stage.DELAYED_COORDINATES]: return
+	if not nav_buffer.accepts_key(key):
+		if _late_active():
+			if mode != "nav" or not bool(late_story.call("allows_key",key)): return
+		elif mode != "nav" or course_set or stage not in [Stage.COORDINATES, Stage.DELAYED_COORDINATES]: return
 	if _key_queue.size() < 12: _key_queue.append(key)
 	if not _key_busy: _play_next_key()
 
@@ -791,9 +788,10 @@ func _play_next_key() -> void:
 	if generation != _key_generation or mode != "nav": return
 	ui.press_key(key)
 	ship.call("play_foley", "key", part if part else ui.keypad)
-	if key == "enter": submit_course(entered)
-	elif key == "back": _apply_erase()
-	else: _apply_digit(key)
+	if not nav_buffer.handle_key(key):
+		if key == "enter": submit_course(entered)
+		elif key == "back": _apply_erase()
+		else: _apply_digit(key)
 	await get_tree().create_timer(0.18).timeout
 	if generation != _key_generation or mode != "nav": return
 	if _key_queue.is_empty():
@@ -920,6 +918,9 @@ func _interact_delayed(action: String) -> bool:
 	return true
 
 func _refresh_delayed_readout() -> void:
+	if nav_buffer.is_open():
+		nav_buffer.render()
+		return
 	if _late_active():
 		late_story.call("render_readout")
 		return
@@ -936,6 +937,7 @@ func _refresh_delayed_readout() -> void:
 	var lines := PackedStringArray(readout.get("lines", []))
 	for i in lines.size(): lines[i] = lines[i].format({"course":" / ".join(COORDINATES)})
 	ui.call("set_story_readout", str(readout.get("title", "")), lines)
+	nav_buffer.decorate()
 
 func _announce_navigation() -> void:
 	_navigation_cue_pending = false

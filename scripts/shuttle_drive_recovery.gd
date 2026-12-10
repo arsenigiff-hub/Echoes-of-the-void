@@ -7,6 +7,8 @@ const ARM := preload("res://scripts/interaction_arm.gd")
 const KNOB_CENTER := Vector3(0.094, 0.151, 0.144)
 const TURN := deg_to_rad(32.0)
 const HOLD_SECONDS := 4.0
+const DIFFICULTY := preload("res://scripts/difficulty_rules.gd")
+var hold_seconds := HOLD_SECONDS
 var flow: Node
 var ship: Node3D
 var player: Player
@@ -41,6 +43,7 @@ func configure(story: Node, hub: Node3D, operator: Player) -> void:
 	flow = story
 	ship = hub
 	player = operator
+	hold_seconds = float(DIFFICULTY.current(hub.get_tree()).drive_hold_seconds)
 
 func _ready() -> void:
 	starter = ship.find_child("ReactorStarter", true, false) as Node3D
@@ -214,10 +217,10 @@ func _process(delta: float) -> void:
 				_clock = 0.0
 				ship.call("play_foley", "radio_dial", knob)
 		"hold":
-			hold_progress = minf(_clock, HOLD_SECONDS)
+			hold_progress = minf(_clock, hold_seconds)
 			knob.rotation.z = TURN * smoothstep(0.0, 1.0, minf(_clock / 0.55, 1.0))
-			ship.call("_set_reactor_dial", lerpf(0.23, 0.54, hold_progress / HOLD_SECONDS), 0.54)
-			if hold_progress >= HOLD_SECONDS: _begin_release(true)
+			ship.call("_set_reactor_dial", lerpf(0.23, 0.54, hold_progress / hold_seconds), 0.54)
+			if hold_progress >= hold_seconds: _begin_release(true)
 		"release":
 			var t := smoothstep(0.0, 1.0, minf(_clock / 0.3, 1.0))
 			knob.rotation.z = lerpf(_turn_start, 0.0, t)
@@ -286,7 +289,7 @@ func restore_state(state: Dictionary) -> void:
 		_finish_release()
 	completed = bool(state.get("completed", false))
 	if completed: enabled = false
-	hold_progress = HOLD_SECONDS if completed else 0.0
+	hold_progress = hold_seconds if completed else 0.0
 	_update_prompt()
 
 func _exit_tree() -> void:

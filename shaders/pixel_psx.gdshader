@@ -17,6 +17,8 @@ uniform float saturation : hint_range(0.0, 1.5) = 0.85;
 uniform float brightness : hint_range(0.5, 2.0) = 1.15;
 uniform vec3 tint = vec3(0.92, 0.98, 1.06);
 uniform bool protect_black = false;
+uniform bool readability_enabled = false;
+uniform sampler2D readability_mask : filter_linear, repeat_disable;
 
 const mat4 bayer_matrix = mat4(
 	vec4(0.0, 8.0, 2.0, 10.0),
@@ -52,6 +54,15 @@ void fragment() {
 	int by = int(mod(block.y, 4.0));
 	float threshold = bayer_matrix[bx][by] - 0.5;
 	col = floor(col * color_levels + threshold * dither + 0.5) / color_levels;
+	// Restore detail only on projected reading surfaces. Keep the scene's colour
+	// grade and vignette, including darkness and alarm lighting, in both paths.
+	if (readability_enabled) {
+		float mask = texture(readability_mask, SCREEN_UV).r;
+		vec3 detail = texture(screen_tex, SCREEN_UV).rgb * brightness;
+		float detail_luma = dot(detail, vec3(0.299, 0.587, 0.114));
+		detail = mix(vec3(detail_luma), detail, saturation) * tint;
+		col = mix(col, detail, mask);
+	}
 
 	vec2 d = SCREEN_UV - 0.5;
 	float v = 1.0 - smoothstep(0.35, 0.95, length(d) * 1.35) * vignette;

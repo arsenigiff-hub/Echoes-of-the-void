@@ -302,6 +302,7 @@ func run() -> void:
 	for material: BaseMaterial3D in normal_fixture_colors: check(material.emission.is_equal_approx(normal_fixture_colors[material]),"oxygen repair leaves a lamp lens red")
 	check(ship.get("_environment").ambient_light_color.is_equal_approx(normal_ambient),"oxygen repair leaves the ambient light tinted red")
 	check(not player.is_interacting, "repair leaves walking locked")
+	await frames(2) # The objective refresh follows the released interaction.
 	var navigation_hint := ship.get("_hud_objective") as Label
 	check(navigation_hint.visible and navigation_hint.text.contains("НАВИГАЦИЮ") and navigation_hint.text.contains("ПИЛОТСКОЙ"), "oxygen repair gives no persistent navigation direction")
 	await create_timer(3.0).timeout
@@ -314,7 +315,8 @@ func run() -> void:
 	check(not oxygen.get("_alarm").playing and oxygen.get("_fan_sound").playing, "loading the repaired checkpoint restarts the alarm")
 	story.interact("nav")
 	story.exit_focus(true)
-	check(not navigation_hint.visible, "navigation direction remains after inspection")
+	await frames(2)
+	check(navigation_hint.visible and navigation_hint.text.contains("АНТЕННА") and not navigation_hint.text.contains("ПРОВЕРЬТЕ НАВИГАЦИЮ"), "navigation inspection does not advance the objective to antenna repair")
 	await create_timer(2.6).timeout
 	check(navigation_finishes[0] == 1, "navigation attention repeats after inspection")
 	for cue in ["radio_dial", "radio_button", "paper_raise", "paper_lower", "key", "terminal_error", "terminal_confirm", "capsule_close", "capsule_open", "valve_turn", "filter_door", "filter_latch", "purge_press", "pressure_release", "filter_restart"]:

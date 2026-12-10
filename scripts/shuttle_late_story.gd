@@ -220,6 +220,10 @@ func apply_transition_view() -> bool:
 
 func render_readout() -> void:
 	if not active or _data.is_empty(): return
+	var buffer: RefCounted = flow.get("nav_buffer")
+	if buffer != null and bool(buffer.call("is_open")):
+		buffer.call("render")
+		return
 	var ui: Node3D = flow.get("ui")
 	if stage == Stage.THIRD_COORDINATES:
 		ui.call("set_nav_values", flow.get("entered"), flow.get("entry_axis"), false)
@@ -231,6 +235,7 @@ func render_readout() -> void:
 	var clocks := _clocks()
 	for i in lines.size(): lines[i] = lines[i].format({"course":" / ".join(flow.get("COORDINATES")),"board_clock":clocks.board,"earth_clock":clocks.earth})
 	ui.call("set_story_readout", str(readout.get("title", "")), lines)
+	if buffer != null: buffer.call("decorate")
 	if stage >= Stage.HORIZON and not _archive_labelled:
 		_archive_labelled = true
 		var button: Node3D = ui.get("replay_button")

@@ -146,6 +146,55 @@ func _outside() -> bool:
 func _available() -> bool:
 	return hardware_ready and enabled and not completed and _outside() and bool(ship.get("powered"))
 
+func next_task() -> String:
+	if completed: return "СВЯЗЬ ВОССТАНОВЛЕНА · Вернитесь к радио в отсеке экипажа"
+	if connector < 0.999:
+		return "АНТЕННА · Откройте сервисную крышку" if cover < 0.99 else "АНТЕННА · Установите разъём в гнездо"
+	if cover > 0.01: return "АНТЕННА · Закройте сервисную крышку"
+	if direction < 0.97: return "АНТЕННА · Наведите привод до зелёной отметки"
+	return "АНТЕННА · Отпустите привод и установите фиксатор"
+
+func control_hint(action: String) -> String:
+	if completed: return "АНТЕННА · СВЯЗЬ ВОССТАНОВЛЕНА"
+	if not enabled: return "АНТЕННА · Сначала проверьте навигацию в пилотской"
+	if not bool(ship.get("powered")): return "АНТЕННА · НЕТ ПИТАНИЯ"
+	match action:
+		"cover":
+			if cover >= 0.99: return "[E] Закрыть сервисную крышку"
+			if cover > 0.01: return "[E] Продолжить открывать крышку" if _cover_target > cover else "[E] Продолжить закрывать крышку"
+			return "[E] Открыть сервисную крышку"
+		"connector":
+			if connector >= 0.999: return "РАЗЪЁМ УСТАНОВЛЕН · Закройте крышку"
+			return "[E] Установить разъём" if cover >= 0.99 else "Сначала откройте сервисную крышку"
+		"crank":
+			if connector < 0.999: return "Сначала установите разъём под крышкой"
+			return "[E] Взяться за привод антенны" if cover <= 0.01 else "Сначала закройте сервисную крышку"
+		"lock":
+			if connector < 0.999: return "Сначала установите разъём под крышкой"
+			if cover > 0.01: return "Сначала закройте сервисную крышку"
+			return "[E] Зафиксировать антенну" if direction >= 0.97 else "Сначала наведите антенну до зелёной отметки"
+	return ""
+
+func _update_control_hints(outside: bool) -> void:
+	for action: String in controls: controls[action].set("prompt",control_hint(action))
+	if not outside or not is_instance_valid(eva): return
+	var hint := eva.get("_hint") as Label
+	if hint == null: return
+	if busy:
+		hint.show()
+		if _phase in ["withdraw","return"]: hint.text = "АНТЕННА · РУКА УБИРАЕТСЯ"
+		elif _action == "crank":
+			if direction >= 0.97: hint.text = "ПРИВОД · ЗЕЛЁНАЯ ОТМЕТКА\nE / Esc — отпустить и перейти к фиксатору"
+			else: hint.text = "ПРИВОД · %03d%%\nУдерживайте ЛКМ + мышь вправо · E / Esc — отпустить" % int(direction*100)
+		else:
+			var motion := "КРЫШКА · ОТКРЫВАНИЕ" if _action == "cover" and _target > _start else "КРЫШКА · ЗАКРЫВАНИЕ" if _action == "cover" else "РАЗЪЁМ · УСТАНОВКА" if _action == "connector" else "ФИКСАТОР · УСТАНОВКА"
+			hint.text = motion+"\nE / Esc — прервать"
+	else:
+		var target := _aim_control()
+		if target != null:
+			hint.text = control_hint(str(target.get("action_id")))
+			hint.show()
+
 func _aim_control() -> Node3D:
 	if not hardware_ready or not _outside(): return null
 	var origin := player.camera.global_position
@@ -154,7 +203,7 @@ func _aim_control() -> Node3D:
 	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
 	if hit.is_empty(): return null
 	var node := hit.get("collider") as Node3D
-	return node if node and node.get_meta("antenna_repair", null) == self else null
+	return node if node and node.has_meta("antenna_repair") and node.get_meta("antenna_repair") == self else null
 
 func use_control(action: String, operator: CharacterBody3D) -> void:
 	if operator != player: return
@@ -311,13 +360,11 @@ func _process(delta: float) -> void:
 			for key in ["objective", "hint", "_guide"]:
 				var old_label := solar.get(key) as CanvasItem
 				if old_label: old_label.hide()
-	if busy and is_instance_valid(eva):
-		var eva_hint := eva.get("_hint") as CanvasItem
-		if eva_hint: eva_hint.hide()
 	model.visible = outside
 	if outside != _solid:
 		_solid = outside
 		for body in collisions: body.collision_layer = (1 | GRIP) if outside else 0
+	_update_control_hints(outside)
 	if busy and (not outside or not bool(ship.get("powered")) or (not enabled and not completed)):
 		release_control(true)
 		return

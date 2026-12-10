@@ -50,8 +50,6 @@ var _solid_enabled := false
 var _hull_triangles: TriangleMesh
 var _wall_cache := {}
 var _guide: Control
-var _fine_view := false
-var _postfx_restore := {}
 
 func configure(hub: Node3D, controller: EVA, operator: Player) -> void:
 	ship = hub
@@ -65,6 +63,11 @@ func _ready() -> void:
 	_hull_triangles = eva.get("_hull_root").mesh.generate_triangle_mesh()
 	station = _kit("service_box", Vector3(-3.98, 1.13, eva.port_z - 5.2))
 	remote = _kit("remote_box", Vector3(-3.98, 1.40, eva.port_z - 8.8))
+	# Approved compact label to the left of the loose plug. Its back seats on
+	# the cabinet's lower rim (z=.085); the connector and its interaction stay in place.
+	var destination := _part(remote, "DestinationTag")
+	destination.scale *= 0.5
+	destination.position = Vector3(-0.176, 0.016, 0.0885)
 	drive = _kit("solar_drive", Vector3(-3.98, 2.17, eva.port_z - 8.55))
 	route = _kit("cable_route", station.position)
 	_fit_route()
@@ -672,29 +675,12 @@ func _process(delta: float) -> void:
 		objective.text = "СБ-2 · НЕТ ЗАРЯДА\nДиагностика — на пилотском компьютере" if not diagnosed else "СБ-2 · ПОВРЕЖДЕНЫ ЛИНИЯ И ПРИВОД\nВыйдите через шлюз. Блок — по поручням вперёд вдоль левого борта."
 	_note_time = maxf(0, _note_time - delta)
 	var hit := _aim_control() if outside else null
-	var fine := outside and (focused or hit != null or _viewing_repair())
-	if fine != _fine_view:
-		_fine_view = fine
-		var material := ship.get("_psx_material") as ShaderMaterial
-		if material:
-			if fine:
-				for parameter in ["pixel_size", "dither", "grain"]: _postfx_restore[parameter] = material.get_shader_parameter(parameter)
-				material.set_shader_parameter("pixel_size", 1.0)
-				material.set_shader_parameter("dither", 0.25)
-				material.set_shader_parameter("grain", 0.006)
-			else:
-				for parameter in _postfx_restore: material.set_shader_parameter(parameter, _postfx_restore[parameter])
 	if focused:
 		hint.text = "ПРИВОД · %03d%%\nЛКМ + мышь вправо · E / Esc — отпустить%s" % [int(deployment * 100), " · ЗЕЛЁНАЯ ОТМЕТКА" if deployment >= 0.96 else ""]
 	else:
 		var context := control_hint(hit.get("action_id")) if hit else ""
 		hint.text = context + ("\n" if not context.is_empty() else "") + _note if _note_time > 0 and _note != context else context
 	_update_guide(outside)
-
-func _viewing_repair() -> bool:
-	var start := player.camera.global_position
-	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(start, start - player.camera.global_basis.z * 2.75, 1))
-	return not hit.is_empty() and art.is_ancestor_of(hit["collider"])
 
 func _update_guide(outside: bool) -> void:
 	var key := next_control()

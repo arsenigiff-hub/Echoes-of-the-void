@@ -1,4 +1,5 @@
 extends Node3D
+const USER_SETTINGS := preload("res://scripts/user_settings.gd")
 
 ## Главное меню в стиле референса:
 ## шипастый заголовок-картинка по центру сверху, слева — меню Russo One
@@ -37,6 +38,7 @@ var _profile_db: Node
 
 
 func _ready() -> void:
+	USER_SETTINGS.ensure_loaded()
 	_profile_db = get_node_or_null("/root/ProfileDB")
 	for child in menu.get_children():
 		if child is Button:
@@ -49,6 +51,7 @@ func _ready() -> void:
 	settings_overlay.hide()
 	_profile_font = load("res://assetss/ui/fonts/CascadiaMono.ttf") as Font
 	_profile_heading_font = load("res://assetss/ui/fonts/RussoOne-Regular.ttf") as Font
+	_build_settings_controls()
 	_build_profile_overlay()
 	_build_account_button()
 	_set_active(0)
@@ -432,7 +435,7 @@ func _on_animation_player_animation_finished(anim_name: StringName) -> void:
 		get_tree().change_scene_to_file("res://scenes/intro_cutscene.tscn")
 
 
-# --- заглушка экрана настроек ----------------------------------------------
+# --- настройки ----------------------------------------------
 
 func _open_settings() -> void:
 	_settings_open = true
@@ -440,10 +443,11 @@ func _open_settings() -> void:
 	for row in _rows:
 		row.focus_mode = Control.FOCUS_NONE
 	settings_overlay.show()
-	back_button.grab_focus()
+	_volume_slider.grab_focus()
 
 
 func _close_settings() -> void:
+	_save_settings()
 	_settings_open = false
 	settings_overlay.hide()
 	for row in _rows:
@@ -471,3 +475,110 @@ func _hide_notice() -> void:
 		_notice_tween.kill()
 	notice.hide()
 	notice.modulate.a = 1.0
+
+var _settings_save_timer: Timer
+var _volume_slider: HSlider
+var _sensitivity_slider: HSlider
+var _motion_toggle: Button
+var _volume_value: Label
+var _sensitivity_value: Label
+
+func _build_settings_controls() -> void:
+	var panel := settings_overlay.get_node("Panel") as Panel
+	panel.offset_top = -245
+	panel.offset_bottom = 245
+	panel.get_node("Sub").hide()
+	panel.get_node("Hint").hide()
+	back_button.offset_top = 402
+	back_button.offset_bottom = 458
+	var esc := panel.get_node("EscHint") as Label
+	esc.offset_top = 414
+	esc.offset_bottom = 446
+	_settings_label(panel, "ОБЩАЯ ГРОМКОСТЬ", Vector2(36, 112), Vector2(410, 28))
+	_volume_value = _settings_label(panel, "", Vector2(456, 112), Vector2(108, 28))
+	_volume_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_volume_slider = _settings_slider(panel, "MasterVolume", 0, 100, 1, Vector2(36, 148))
+	_volume_slider.value = USER_SETTINGS.master_volume * 100.0
+	_settings_label(panel, "ЧУВСТВИТЕЛЬНОСТЬ МЫШИ", Vector2(36, 200), Vector2(410, 28))
+	_sensitivity_value = _settings_label(panel, "", Vector2(456, 200), Vector2(108, 28))
+	_sensitivity_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_sensitivity_slider = _settings_slider(panel, "MouseSensitivity", 0.25, 2.5, 0.05, Vector2(36, 236))
+	_sensitivity_slider.value = USER_SETTINGS.mouse_sensitivity
+	_settings_label(panel, "ПОКАЧИВАНИЕ И ДЫХАНИЕ", Vector2(36, 292), Vector2(410, 28))
+	_motion_toggle = Button.new()
+	_motion_toggle.name = "CameraMotion"
+	_motion_toggle.position = Vector2(456, 282)
+	_motion_toggle.size = Vector2(108, 46)
+	_motion_toggle.toggle_mode = true
+	_motion_toggle.button_pressed = USER_SETTINGS.camera_motion_enabled
+	_motion_toggle.add_theme_font_override("font", _profile_heading_font)
+	_motion_toggle.add_theme_font_size_override("font_size", 18)
+	_motion_toggle.add_theme_stylebox_override("normal", back_button.get_theme_stylebox("normal"))
+	_motion_toggle.add_theme_stylebox_override("hover", back_button.get_theme_stylebox("hover"))
+	_motion_toggle.add_theme_stylebox_override("focus", back_button.get_theme_stylebox("focus"))
+	_motion_toggle.add_theme_stylebox_override("pressed", back_button.get_theme_stylebox("pressed"))
+	panel.add_child(_motion_toggle)
+	var hint := _settings_label(panel, "ОБЩИЕ ДЛЯ ВСЕХ ПРОФИЛЕЙ · СОХРАНЯЮТСЯ АВТОМАТИЧЕСКИ", Vector2(36, 354), Vector2(528, 28), 13)
+	hint.modulate = Color(0.56, 0.60, 0.65)
+	_settings_save_timer = Timer.new()
+	_settings_save_timer.one_shot = true
+	_settings_save_timer.wait_time = 0.35
+	add_child(_settings_save_timer)
+	_settings_save_timer.timeout.connect(_save_settings)
+	_volume_slider.value_changed.connect(_settings_volume_changed)
+	_sensitivity_slider.value_changed.connect(_settings_sensitivity_changed)
+	_motion_toggle.toggled.connect(_settings_motion_changed)
+	_refresh_settings_values()
+
+func _settings_label(parent: Control, text: String, at: Vector2, dimensions: Vector2, font_size := 18) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.position = at
+	label.size = dimensions
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_override("font", _profile_font)
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", Color(0.8, 0.84, 0.88))
+	parent.add_child(label)
+	return label
+
+func _settings_slider(parent: Control, title: String, minimum: float, maximum: float, increment: float, at: Vector2) -> HSlider:
+	var slider := HSlider.new()
+	slider.name = title
+	slider.min_value = minimum
+	slider.max_value = maximum
+	slider.step = increment
+	slider.position = at
+	slider.size = Vector2(528, 28)
+	slider.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	parent.add_child(slider)
+	return slider
+
+func _refresh_settings_values() -> void:
+	_volume_value.text = "%d%%" % roundi(USER_SETTINGS.master_volume * 100.0)
+	_sensitivity_value.text = "%.2f×" % USER_SETTINGS.mouse_sensitivity
+	_motion_toggle.text = "ВКЛ." if USER_SETTINGS.camera_motion_enabled else "ВЫКЛ."
+
+func _settings_volume_changed(value: float) -> void:
+	USER_SETTINGS.set_master_volume(value / 100.0)
+	_refresh_settings_values()
+	_settings_save_timer.start()
+
+func _settings_sensitivity_changed(value: float) -> void:
+	USER_SETTINGS.set_mouse_sensitivity(value)
+	_refresh_settings_values()
+	_settings_save_timer.start()
+
+func _settings_motion_changed(value: bool) -> void:
+	USER_SETTINGS.set_camera_motion(value)
+	_refresh_settings_values()
+	_settings_save_timer.start()
+
+func _save_settings() -> void:
+	_settings_save_timer.stop()
+	if USER_SETTINGS.save_settings() != OK:
+		_show_notice("НЕ УДАЛОСЬ СОХРАНИТЬ НАСТРОЙКИ")
+
+func _exit_tree() -> void:
+	if is_instance_valid(_settings_save_timer) and not _settings_save_timer.is_stopped():
+		USER_SETTINGS.save_settings()

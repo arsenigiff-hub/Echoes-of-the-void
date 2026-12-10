@@ -7,6 +7,9 @@ const ARM := preload("res://scripts/interaction_arm.gd")
 const FOLEY := preload("res://scripts/shuttle_foley.gd")
 const RESERVE_SECONDS := 240.0
 const PURGE_SECONDS := 6.0
+const DIFFICULTY := preload("res://scripts/difficulty_rules.gd")
+var reserve_seconds := RESERVE_SECONDS
+var purge_seconds := PURGE_SECONDS
 const CLOSED_ANGLE := -1.919862177
 var flow: Node
 var ship: Node3D
@@ -52,6 +55,10 @@ func configure(story: Node, hub: Node3D, operator: Player) -> void:
 	flow = story
 	ship = hub
 	player = operator
+	var rules := DIFFICULTY.current(hub.get_tree())
+	reserve_seconds = float(rules.reserve_seconds)
+	purge_seconds = float(rules.purge_seconds)
+	remaining = reserve_seconds
 
 func _ready() -> void:
 	_foley = ship.get_node("Foley")
@@ -192,7 +199,7 @@ func fail_system(reset_progress := true) -> void:
 	complete = false
 	timer_enabled = false
 	if reset_progress:
-		remaining = RESERVE_SECONDS
+		remaining = reserve_seconds
 		isolated = false
 		door_closed = false
 		purged = false
@@ -221,18 +228,18 @@ func _process(delta: float) -> void:
 		if not _held or not bool(flow.get("application_focused")) or not bool(ship.get("powered")):
 			_stop_purge(false)
 		else:
-			purge_progress = minf(PURGE_SECONDS, purge_progress + delta)
-			_purge_sound.pitch_scale = lerpf(0.88, 1.04, purge_progress / PURGE_SECONDS)
-			_pressure_value = 0.65 * purge_progress / PURGE_SECONDS
+			purge_progress = minf(purge_seconds, purge_progress + delta)
+			_purge_sound.pitch_scale = lerpf(0.88, 1.04, purge_progress / purge_seconds)
+			_pressure_value = 0.65 * purge_progress / purge_seconds
 			ship.get("_hud_prompt").set("text", "Удерживайте E — продувка · Esc — отпустить")
-			if purge_progress >= PURGE_SECONDS: _stop_purge(true)
+			if purge_progress >= purge_seconds: _stop_purge(true)
 	else:
 		_pressure_value = move_toward(_pressure_value, 1.0 if not failed else 0.65 if purged else 0.0, delta * 0.6)
 	for material in _materials:
 		material.set_shader_parameter("pressure", _pressure_value)
 		material.set_shader_parameter("alarmed", failed)
 	if failed:
-		var stress := clampf(1.0 - remaining / RESERVE_SECONDS, 0, 1)
+		var stress := clampf(1.0 - remaining / reserve_seconds, 0, 1)
 		_breath.volume_db = lerpf(-29, -13, stress)
 		flow.get("ui").call("set_stress", stress * 0.45, sin(Time.get_ticks_msec() * 0.004))
 		if timer_enabled and bool(flow.get("application_focused")) and not bool(flow.get("cinematic")):
@@ -410,7 +417,7 @@ func get_state() -> Dictionary:
 
 func restore_state(state: Dictionary) -> void:
 	failed = bool(state.get("failed",false))
-	remaining = clampf(float(state.get("remaining",RESERVE_SECONDS)),1,RESERVE_SECONDS)
+	remaining = clampf(float(state.get("remaining",reserve_seconds)),1,reserve_seconds)
 	isolated = bool(state.get("isolated",false))
 	complete = bool(state.get("complete",false))
 	door_closed = bool(state.get("door_closed",complete))

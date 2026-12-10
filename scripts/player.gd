@@ -1,5 +1,6 @@
 class_name Player
 extends CharacterBody3D
+const USER_SETTINGS := preload("res://scripts/user_settings.gd")
 
 # Игрок отвечает ровно за три вещи:
 #   1) движение по полу и гравитация;
@@ -50,6 +51,7 @@ var _breathe_time: float = 0.0
 
 
 func _ready() -> void:
+	USER_SETTINGS.ensure_loaded()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	# Фонарь в сцене может быть включён по умолчанию — приводим его к флагу,
 	# иначе первое нажатие F ничего не меняет (и на старте светло).
@@ -62,7 +64,7 @@ func _process(delta: float) -> void:
 		return
 	# Камера «дышит» и покачивается при ходьбе. Меняем только локальную
 	# позицию камеры: вращение (мышь) и фокус на предметах не затрагиваются.
-	if not bob_enabled or is_interacting or eva_mode:
+	if not bob_enabled or not USER_SETTINGS.camera_motion_enabled or is_interacting or eva_mode:
 		camera.position = Vector3.ZERO
 		_bob_time = 0.0
 		return
@@ -126,8 +128,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion \
 			and not is_interacting \
 			and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		head.rotate_y(-event.relative.x * mouse_sensetivity)
-		camera.rotate_x(-event.relative.y * mouse_sensetivity)
+		head.rotate_y(-event.relative.x * mouse_sensetivity * USER_SETTINGS.mouse_sensitivity)
+		camera.rotate_x(-event.relative.y * mouse_sensetivity * USER_SETTINGS.mouse_sensitivity)
 		camera.rotation.x = clamp(camera.rotation.x, deg_to_rad(-89.0), deg_to_rad(89.0))
 
 
